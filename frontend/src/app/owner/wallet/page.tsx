@@ -14,6 +14,7 @@ import { TopUpForm } from "./TopUpForm";
 const columns: Column<Toll>[] = [
   { header: "Time", cell: (toll) => new Date(toll.time).toLocaleString() },
   { header: "Vehicle", cell: (toll) => toll.registrationNumber },
+  { header: "Plaza", cell: (toll) => toll.plazaName },
   { header: "Category", cell: (toll) => toll.category },
   { header: "Amount", cell: (toll) => money(toll.amount) },
   { header: "Status", cell: (toll) => <StatusBadge status={toll.status} /> },

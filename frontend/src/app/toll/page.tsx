@@ -1,13 +1,14 @@
 "use client";
 
-import { Alert, Button, Card, Group, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Card, Group, Select, Stack, Text, TextInput, Title } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { useState } from "react";
 
 import { StatusBadge } from "@/components/StatusBadge";
 import { postJson } from "@/lib/api";
 import { money } from "@/lib/format";
-import type { Toll } from "@/lib/types";
+import type { Toll, TollPlaza } from "@/lib/types";
+import { useApi } from "@/lib/useApi";
 
 function ScanResult({ toll }: { toll: Toll }) {
   const paid = toll.status === "PAID";
@@ -19,7 +20,7 @@ function ScanResult({ toll }: { toll: Toll }) {
           <StatusBadge status={toll.status} />
         </Group>
         <Text>
-          {toll.category} toll: <b>{money(toll.amount)}</b>
+          {toll.category} toll at {toll.plazaName}: <b>{money(toll.amount)}</b>
         </Text>
         <Alert color={paid ? "teal" : "yellow"}>
           {paid
@@ -35,17 +36,26 @@ export default function TollScanPage() {
   const [toll, setToll] = useState<Toll>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const form = useForm({
-    initialValues: { tagId: "" },
-    validate: { tagId: isNotEmpty("Tag ID is required") },
+  const plazas = useApi<TollPlaza[]>("/toll/plazas");
+  const form = useForm<{ tagId: string; plazaId: string | null }>({
+    initialValues: { tagId: "", plazaId: null },
+    validate: {
+      tagId: isNotEmpty("Tag ID is required"),
+      plazaId: isNotEmpty("Choose a toll plaza"),
+    },
   });
+  const plazaOptions = (plazas.data ?? []).map((plaza) => ({
+    value: String(plaza.id),
+    label: `${plaza.name} (${plaza.location})`,
+  }));
 
-  async function scan(values: typeof form.values) {
+  async function scan(values: { tagId: string; plazaId: string | null }) {
     setBusy(true);
     setToll(undefined);
     setError(undefined);
     try {
-      setToll(await postJson<Toll>("/toll/scan", values));
+      const body = { tagId: values.tagId, plazaId: Number(values.plazaId) };
+      setToll(await postJson<Toll>("/toll/scan", body));
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Scan failed");
     } finally {
@@ -57,6 +67,13 @@ export default function TollScanPage() {
     <Stack maw={520}>
       <Title order={2}>Toll scan</Title>
       <form onSubmit={form.onSubmit(scan)}>
+        <Select
+          label="Toll plaza"
+          placeholder="Choose the plaza"
+          mb="sm"
+          data={plazaOptions}
+          {...form.getInputProps("plazaId")}
+        />
         <Group align="flex-start">
           <TextInput
             aria-label="Tag ID"
