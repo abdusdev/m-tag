@@ -54,6 +54,35 @@ public abstract class ApiTest {
         return read(postJson("/vehicles", tokenFor(SELLER), vehicle(unique()))).get("id").asLong();
     }
 
+    /** Registers and approves a car for the given owner and returns its tag ID. */
+    protected String approvedTagFor(String cnic) throws Exception {
+        long id = read(postJson("/vehicles", tokenFor(cnic), vehicle(unique()))).get("id").asLong();
+        return read(postAs(tokenFor(OFFICER), "/vehicles/" + id + "/approve"))
+                .get("tagId")
+                .asText();
+    }
+
+    /** Returns the id of a new approved car owned by the demo seller. */
+    protected long approvedVehicleId() throws Exception {
+        long id = submitVehicle();
+        postAs(tokenFor(OFFICER), "/vehicles/" + id + "/approve");
+        return id;
+    }
+
+    protected ResultActions requestTransfer(long vehicleId, String buyerCnic) throws Exception {
+        Map<String, Object> body = Map.of("vehicleId", vehicleId, "buyerCnic", buyerCnic);
+        return postJson("/transfers", tokenFor(SELLER), body);
+    }
+
+    /** Creates a request from the demo seller to the given buyer and returns its id. */
+    protected long transferTo(long vehicleId, String buyerCnic) throws Exception {
+        return read(requestTransfer(vehicleId, buyerCnic)).get("id").asLong();
+    }
+
+    protected ResultActions accept(long transferId, String buyerCnic) throws Exception {
+        return postAs(tokenFor(buyerCnic), "/transfers/" + transferId + "/accept");
+    }
+
     protected ResultActions getAs(String token, String path) throws Exception {
         return mvc.perform(signedIn(get(path), token));
     }

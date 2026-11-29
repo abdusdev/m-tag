@@ -69,6 +69,14 @@ public class Vehicle {
         moveTo(VehicleStatus.REJECTED);
     }
 
+    /** A sale changes only this link. The plate and its tag ID stay on the car. */
+    public void transferTo(Owner newOwner) {
+        if (status != VehicleStatus.APPROVED) {
+            throw new IllegalStateException("Only an approved vehicle can change owner");
+        }
+        this.owner = newOwner;
+    }
+
     private void moveTo(VehicleStatus next) {
         if (!status.canMoveTo(next)) {
             throw new IllegalStateException("The vehicle is already " + status);

@@ -11,7 +11,9 @@ import { clearSession, type Role, useSession } from "@/lib/session";
 const links: { href: string; label: string; role?: Role }[] = [
   { href: "/", label: "Home" },
   { href: "/owner", label: "My vehicles", role: "OWNER" },
+  { href: "/owner/wallet", label: "Wallet", role: "OWNER" },
   { href: "/officer", label: "Pending vehicles", role: "OFFICER" },
+  { href: "/toll", label: "Toll scan" },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
