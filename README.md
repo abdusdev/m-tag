@@ -46,7 +46,8 @@ The password is `DEMO_PASSWORD` from `.env` (default `demo123`).
 4. **Toll scan:** enter the tag ID. The toll is PAID.
 5. **Successful transfer:** the seller requests it on *Transfers* with the buyer's CNIC, the buyer accepts, the officer approves it on *Pending transfers*.
 6. **Toll scan again:** the toll now goes to the buyer's empty wallet and is UNPAID. The seller keeps their money.
-7. **Rejected transfer:** the buyer requests a transfer to Demo Unverified, who accepts. The identity check fails and the request is REJECTED.
+7. **Rejected transfer (identity):** the buyer requests a transfer to Demo Unverified, who accepts. The identity check fails and the request is REJECTED.
+8. **Rejected transfer (dues):** register a vehicle whose number ends in `-TAX`, `-CHL` or `-NOC`, have it approved, and transfer it to a verified owner. Accepting is REJECTED for unpaid tax, unpaid challans or a missing bank NOC (mocked).
 
 ## Design patterns
 

@@ -17,7 +17,11 @@ export function AcceptButton({ transferId, onDone }: { transferId: number; onDon
       if (result.status === "ACCEPTED") {
         showSuccess("Accepted. An officer must now approve it.");
       } else {
-        showError(new Error("The identity check failed, so the transfer was rejected."));
+        showError(
+          new Error(
+            "Rejected: the identity check or the tax, challan and bank NOC check did not pass.",
+          ),
+        );
       }
     } catch (error) {
       showError(error);

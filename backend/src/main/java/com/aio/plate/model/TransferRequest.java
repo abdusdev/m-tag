@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import java.util.List;
 
 @Entity
 public class TransferRequest {
@@ -38,6 +39,15 @@ public class TransferRequest {
         this.seller = vehicle.getOwner();
         this.buyer = buyer;
         this.status = TransferStatus.PENDING;
+    }
+
+    /** Rejects the request when anything is still outstanding. Returns true when all is cleared. */
+    public boolean checkConditions(List<String> outstanding) {
+        if (outstanding.isEmpty()) {
+            return true;
+        }
+        reject();
+        return false;
     }
 
     public void accept() {
