@@ -42,6 +42,15 @@ class VehicleSubmissionTest extends ApiTest {
     }
 
     @Test
+    void refusesAnOwnerWhoFailsTheIdentityCheck() throws Exception {
+        postJson("/vehicles", tokenFor(UNVERIFIED), vehicle(unique()))
+                .andExpect(status().isForbidden())
+                .andExpect(
+                        jsonPath("$.message")
+                                .value("Your identity could not be verified with NADRA"));
+    }
+
+    @Test
     void isForOwnersOnly() throws Exception {
         postJson("/vehicles", tokenFor(OFFICER), vehicle(unique()))
                 .andExpect(status().isForbidden());

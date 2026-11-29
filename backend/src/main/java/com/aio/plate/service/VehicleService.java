@@ -3,6 +3,7 @@ package com.aio.plate.service;
 import com.aio.plate.model.Owner;
 import com.aio.plate.model.Vehicle;
 import com.aio.plate.pattern.AuditLogger;
+import com.aio.plate.pattern.IdentityService;
 import com.aio.plate.repository.VehicleRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -15,13 +16,20 @@ public class VehicleService {
 
     private final WalletService wallets;
 
-    public VehicleService(VehicleRepository vehicles, WalletService wallets) {
+    private final IdentityService identity;
+
+    public VehicleService(
+            VehicleRepository vehicles, WalletService wallets, IdentityService identity) {
         this.vehicles = vehicles;
         this.wallets = wallets;
+        this.identity = identity;
     }
 
     @Transactional
     public Vehicle register(Owner owner, VehicleDetails details) {
+        if (!identity.verify(owner.getCnic())) {
+            throw ApiException.forbidden("Your identity could not be verified with NADRA");
+        }
         refuseDuplicates(details);
         Vehicle vehicle =
                 vehicles.save(
