@@ -1,6 +1,7 @@
 package com.aio.plate.service;
 
 import com.aio.plate.model.User;
+import com.aio.plate.pattern.AuditLogger;
 import com.aio.plate.repository.UserRepository;
 import java.util.Map;
 import java.util.UUID;
@@ -25,9 +26,14 @@ public class AuthService {
         User user =
                 users.findByCnic(cnic)
                         .filter(found -> encoder.matches(password, found.getPassword()))
-                        .orElseThrow(() -> ApiException.unauthorized("Wrong CNIC or password"));
+                        .orElse(null);
+        if (user == null) {
+            AuditLogger.getInstance().record(cnic, "login failed");
+            throw ApiException.unauthorized("Wrong CNIC or password");
+        }
         String token = UUID.randomUUID().toString();
         sessions.put(token, user.getId());
+        AuditLogger.getInstance().record(cnic, "login succeeded");
         return new Login(token, user);
     }
 
