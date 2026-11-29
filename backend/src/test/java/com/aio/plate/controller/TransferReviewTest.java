@@ -45,6 +45,17 @@ class TransferReviewTest extends ApiTest {
     }
 
     @Test
+    void thePlateIsPendingWhileATransferIsOpen() throws Exception {
+        long vehicle = approvedVehicleId();
+        long transfer = transferTo(vehicle, BUYER);
+        assertThat(plateStateOf(vehicle)).isEqualTo("TRANSFER_PENDING");
+
+        decide(transfer, "reject").andExpect(status().isOk());
+
+        assertThat(plateStateOf(vehicle)).isEqualTo("ACTIVE");
+    }
+
+    @Test
     void cannotApproveBeforeTheBuyerAccepts() throws Exception {
         long transfer = transferTo(approvedVehicleId(), BUYER);
 
@@ -80,6 +91,15 @@ class TransferReviewTest extends ApiTest {
 
         assertThat(vehicleIdsOf(SELLER)).contains(String.valueOf(vehicle));
         assertThat(vehicleIdsOf(BUYER)).doesNotContain(String.valueOf(vehicle));
+    }
+
+    private String plateStateOf(long vehicleId) throws Exception {
+        for (var vehicle : read(getAs(tokenFor(SELLER), "/vehicles/mine"))) {
+            if (vehicle.get("id").asLong() == vehicleId) {
+                return vehicle.get("plateState").asText();
+            }
+        }
+        return null;
     }
 
     private long acceptedTransfer(long vehicleId) throws Exception {

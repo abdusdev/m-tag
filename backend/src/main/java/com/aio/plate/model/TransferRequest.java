@@ -34,7 +34,9 @@ public class TransferRequest {
 
     protected TransferRequest() {}
 
+    /** Opening a request puts the plate into TransferPending. */
     public TransferRequest(Vehicle vehicle, Owner buyer) {
+        vehicle.startTransfer();
         this.vehicle = vehicle;
         this.seller = vehicle.getOwner();
         this.buyer = buyer;
@@ -68,6 +70,9 @@ public class TransferRequest {
             throw new IllegalStateException("A " + status + " transfer cannot become " + next);
         }
         status = next;
+        if (next == TransferStatus.APPROVED || next == TransferStatus.REJECTED) {
+            vehicle.finishTransfer();
+        }
     }
 
     public Long getId() {
