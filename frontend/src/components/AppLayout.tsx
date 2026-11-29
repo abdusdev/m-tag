@@ -21,16 +21,15 @@ import classes from "./AppLayout.module.css";
 import { RegistrationPlate } from "./RegistrationPlate";
 import { UserMenu } from "./UserMenu";
 
-// Sidebar entries. A link with a role is shown only to that role, and a guest link only to
-// signed-out visitors: the toll booth is a roadside device, not something a user operates.
-const links: { href: string; label: string; icon: Icon; role?: Role; guestOnly?: boolean }[] = [
+// Sidebar entries. A link with a role is shown only to that role; hiddenFor removes it for one.
+const links: { href: string; label: string; icon: Icon; role?: Role; hiddenFor?: Role }[] = [
   { href: "/", label: "Home", icon: IconHome },
   { href: "/owner", label: "My vehicles", icon: IconCar, role: "OWNER" },
   { href: "/owner/wallet", label: "Wallet", icon: IconWallet, role: "OWNER" },
   { href: "/owner/transfers", label: "Transfers", icon: IconArrowsExchange, role: "OWNER" },
   { href: "/officer", label: "Pending vehicles", icon: IconChecklist, role: "OFFICER" },
   { href: "/officer/transfers", label: "Pending transfers", icon: IconFileCheck, role: "OFFICER" },
-  { href: "/toll", label: "Toll booth (demo)", icon: IconScan, guestOnly: true },
+  { href: "/toll", label: "Toll scan", icon: IconScan, hiddenFor: "OFFICER" },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -38,7 +37,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const session = useSession();
   const visible = links.filter(
-    (link) => (!link.role || link.role === session?.role) && (!link.guestOnly || session === null),
+    (link) => (!link.role || link.role === session?.role) && link.hiddenFor !== session?.role,
   );
 
   return (

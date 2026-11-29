@@ -289,7 +289,7 @@ All UI elements come from **Mantine**. One theme file (`frontend/src/theme.ts`) 
 | Transfers | Owner: request form, own requests and Accept |
 | Pending vehicles | Officer: Approve / Reject |
 | Pending transfers | Officer: Approve / Reject |
-| Toll booth (demo) | Stands in for the plaza reader: enter a tag ID and see the result. Linked only for signed-out visitors |
+| Toll scan | Stands in for the plaza reader: enter a tag ID and see the result. In the owner and signed-out menus |
 
 ## 11. Configuration
 

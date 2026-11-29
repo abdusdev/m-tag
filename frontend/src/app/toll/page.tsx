@@ -47,7 +47,7 @@ export default function TollScanPage() {
   return (
     <Stack gap="lg">
       <PageHeader
-        title="Toll booth (demo)"
+        title="Toll scan"
         description="Stands in for the reader at a toll plaza. A real one reads the tag by itself; here you choose the plaza and type the tag ID."
       />
       <SimpleGrid cols={{ base: 1, md: 2 }}>
