@@ -2,7 +2,7 @@
 
 Module 3 of SE-322 Software Design and Architecture: working modules built from the Module 1 requirements and the Module 2 UML, using design principles and design patterns.
 
-> **Status:** design only. No application code exists yet. Items marked _(proposed)_ are defaults that can still change.
+> **Status:** implemented. See [README.md](README.md) for how to run it.
 
 ## 1. Idea
 
@@ -203,7 +203,7 @@ stateDiagram-v2
     Accepted --> Rejected: officer rejects
 ```
 
-The transfer request's `ACCEPTED` step and the handling of a failed identity check are _(proposed)_.
+The identity check runs when the buyer accepts. A buyer who fails it ends the request as `REJECTED`.
 
 ## 8. API
 
@@ -222,7 +222,7 @@ The transfer request's `ACCEPTED` step and the handling of a failed identity che
 | `POST /transfers/{id}/reject` | Officer | Reject a transfer |
 | `GET /wallet` | Owner | View the wallet |
 | `POST /wallet/topup` | Owner | Add money |
-| `POST /toll/scan` | Toll point _(proposed: no login)_ | Charge a toll for a tag ID |
+| `POST /toll/scan` | Toll point, no login | Charge a toll for a tag ID |
 | `GET /toll/history` | Owner | View toll history |
 
 ## 9. Design patterns
@@ -232,12 +232,10 @@ The transfer request's `ACCEPTED` step and the handling of a failed identity che
 | Singleton | `AuditLogger`, written explicitly | One place that records actions |
 | Factory | `UserFactory.create(role)` | Builds an `Owner` or `ExciseOfficer` without the caller knowing the class |
 | Strategy | `TollStrategy`: `CarToll`, `TruckToll`, `BusToll` | A new toll rule needs no change to the toll service |
-| Observer | Transfer status changes notify seller and buyer | Notification stays separate from transfer logic |
+| Observer | `TransferPublisher`, `TransferListener`, `PartyNotifier` | Notification stays separate from transfer logic |
 | Adapter | `IdentityService` / `MockNadraAdapter`, `PaymentService` / `MockGatewayAdapter` | Real outside systems can replace the mocks later |
-| State _(optional)_ | Vehicle and transfer status checks | Statuses move only in a fixed order |
-| Proxy _(optional)_ | Role check before officer actions | Access control stays outside business logic |
-
-Optional patterns are added only if they do not add much code.
+| State | `VehicleStatus` and `TransferStatus` with `canMoveTo` | Statuses move only in a fixed order |
+| Proxy | `OfficerOnlyVehicleReview`, `OfficerOnlyTransferReview` | Access control stays outside business logic |
 
 ## 10. Frontend pages
 
@@ -246,9 +244,11 @@ All UI elements come from **Mantine**. One theme file (`frontend/src/theme.ts`) 
 | Page | Contents |
 |------|----------|
 | Login | Sign in |
-| Owner | My vehicles, register vehicle form, wallet top-up |
-| Officer | Pending vehicles and transfers with Approve / Reject |
-| Transfer | Transfer request form |
+| My vehicles | Owner: own vehicles and registration form |
+| Wallet | Owner: balance, top-up and toll history |
+| Transfers | Owner: request form, own requests and Accept |
+| Pending vehicles | Officer: Approve / Reject |
+| Pending transfers | Officer: Approve / Reject |
 | Toll scan | Enter a tag ID and see the result |
 
 ## 11. Configuration
@@ -271,10 +271,16 @@ Nothing about the database is hardcoded. Values come from `.env`, and `.env.exam
 - Moving to a server later means changing only the datasource values.
 - Tables are created automatically (`spring.jpa.hibernate.ddl-auto=update`).
 
-## 12. Planned layout
+## 12. Layout
 
 ```text
 backend/            Spring Boot app, Dockerfile
+  controller/       HTTP only
+  service/          business rules
+  repository/       data access
+  model/            domain classes
+  pattern/          design pattern classes
+  config/           CORS and password encoding
 frontend/           Next.js app, Dockerfile
 docker-compose.yml
 .env.example
@@ -282,22 +288,16 @@ README.md           how to run, pattern to class to UML mapping
 ARCHITECTURE.md
 ```
 
-## 13. Proposed defaults
+## 13. Decisions
 
-| Topic | Default |
-|-------|---------|
-| User accounts | Seed demo owners and one officer through `UserFactory` (there is no register endpoint) |
+| Topic | Decision |
+|-------|----------|
+| User accounts | Demo owners and one officer are seeded through `UserFactory`; there is no sign-up |
+| Sign-in | A token held in backend memory; a restart signs everyone out |
 | Toll amounts | Car 100, bus 250, truck 400 |
 | Toll status | `PAID`, `UNPAID` |
 | Plate status | `ACTIVE` |
-| Notifications and audit log | Simple database tables |
+| Notifications | Saved in a `Notification` table and logged |
+| Audit | `AuditLogger` writes to the application log |
 
 The class and relationship names above follow the project brief and need to be checked against the Module 2 UML.
-
-## 14. Build order
-
-1. Docker Compose, backend skeleton, CORS, login
-2. Vehicle registration (backend, then pages)
-3. Wallet and toll
-4. Ownership transfer
-5. README pattern table and demo recording
