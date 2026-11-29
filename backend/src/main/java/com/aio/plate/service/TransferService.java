@@ -8,6 +8,7 @@ import com.aio.plate.model.Vehicle;
 import com.aio.plate.model.VehicleStatus;
 import com.aio.plate.pattern.AuditLogger;
 import com.aio.plate.pattern.IdentityService;
+import com.aio.plate.pattern.TransferPublisher;
 import com.aio.plate.repository.TransferRequestRepository;
 import com.aio.plate.repository.UserRepository;
 import com.aio.plate.repository.VehicleRepository;
@@ -23,16 +24,19 @@ public class TransferService {
     private final VehicleRepository vehicles;
     private final UserRepository users;
     private final IdentityService identity;
+    private final TransferPublisher publisher;
 
     public TransferService(
             TransferRequestRepository requests,
             VehicleRepository vehicles,
             UserRepository users,
-            IdentityService identity) {
+            IdentityService identity,
+            TransferPublisher publisher) {
         this.requests = requests;
         this.vehicles = vehicles;
         this.users = users;
         this.identity = identity;
+        this.publisher = publisher;
     }
 
     @Transactional
@@ -41,6 +45,7 @@ public class TransferService {
         Owner buyer = buyerFor(seller, buyerCnic);
         TransferRequest request = requests.save(new TransferRequest(vehicle, buyer));
         AuditLogger.getInstance().record(seller.getCnic(), "requested transfer " + request.getId());
+        publisher.publish(request);
         return request;
     }
 
@@ -56,6 +61,7 @@ public class TransferService {
         } else {
             request.reject();
         }
+        publisher.publish(request);
         AuditLogger.getInstance()
                 .record(buyer.getCnic(), "transfer " + requestId + " " + request.getStatus());
         return request;

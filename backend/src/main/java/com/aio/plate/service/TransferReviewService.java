@@ -5,6 +5,7 @@ import com.aio.plate.model.TransferRequest;
 import com.aio.plate.model.User;
 import com.aio.plate.model.Vehicle;
 import com.aio.plate.pattern.AuditLogger;
+import com.aio.plate.pattern.TransferPublisher;
 import com.aio.plate.repository.TransferRequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,8 +16,11 @@ public class TransferReviewService implements TransferReview {
 
     private final TransferRequestRepository requests;
 
-    public TransferReviewService(TransferRequestRepository requests) {
+    private final TransferPublisher publisher;
+
+    public TransferReviewService(TransferRequestRepository requests, TransferPublisher publisher) {
         this.requests = requests;
+        this.publisher = publisher;
     }
 
     /**
@@ -48,6 +52,7 @@ public class TransferReviewService implements TransferReview {
         TransferRequest stored = requests.save(request);
         AuditLogger.getInstance()
                 .record(actor.getCnic(), "transfer " + stored.getId() + " " + stored.getStatus());
+        publisher.publish(stored);
         return stored;
     }
 
