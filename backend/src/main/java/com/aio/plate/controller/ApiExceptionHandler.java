@@ -19,6 +19,12 @@ public class ApiExceptionHandler {
         return respond(exception.getStatus(), exception.getMessage());
     }
 
+    /** A status change that the current status does not allow. */
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Error> wrongState(IllegalStateException exception) {
+        return respond(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Error> invalid(MethodArgumentNotValidException exception) {
         String message = exception.getBindingResult().getAllErrors().get(0).getDefaultMessage();

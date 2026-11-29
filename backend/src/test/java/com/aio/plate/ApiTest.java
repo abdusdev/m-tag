@@ -49,6 +49,11 @@ public abstract class ApiTest {
                 "category", "CAR");
     }
 
+    /** Submits a new vehicle for the demo seller and returns its id. */
+    protected long submitVehicle() throws Exception {
+        return read(postJson("/vehicles", tokenFor(SELLER), vehicle(unique()))).get("id").asLong();
+    }
+
     protected ResultActions getAs(String token, String path) throws Exception {
         return mvc.perform(signedIn(get(path), token));
     }
