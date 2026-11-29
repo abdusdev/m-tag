@@ -7,6 +7,7 @@ import com.aio.plate.model.User;
 import com.aio.plate.model.Vehicle;
 import com.aio.plate.model.VehicleStatus;
 import com.aio.plate.pattern.AuditLogger;
+import com.aio.plate.pattern.IdentityService;
 import com.aio.plate.repository.TransferRequestRepository;
 import com.aio.plate.repository.UserRepository;
 import com.aio.plate.repository.VehicleRepository;
@@ -21,12 +22,17 @@ public class TransferService {
     private final TransferRequestRepository requests;
     private final VehicleRepository vehicles;
     private final UserRepository users;
+    private final IdentityService identity;
 
     public TransferService(
-            TransferRequestRepository requests, VehicleRepository vehicles, UserRepository users) {
+            TransferRequestRepository requests,
+            VehicleRepository vehicles,
+            UserRepository users,
+            IdentityService identity) {
         this.requests = requests;
         this.vehicles = vehicles;
         this.users = users;
+        this.identity = identity;
     }
 
     @Transactional
@@ -38,12 +44,39 @@ public class TransferService {
         return request;
     }
 
+    /** The buyer agrees. A buyer who fails the identity check ends the request. */
+    @Transactional
+    public TransferRequest accept(Owner buyer, Long requestId) {
+        TransferRequest request = requestForBuyer(buyer, requestId);
+        if (request.getStatus() != TransferStatus.PENDING) {
+            throw ApiException.conflict("This transfer is no longer waiting for the buyer");
+        }
+        if (identity.verify(buyer.getCnic())) {
+            request.accept();
+        } else {
+            request.reject();
+        }
+        AuditLogger.getInstance()
+                .record(buyer.getCnic(), "transfer " + requestId + " " + request.getStatus());
+        return request;
+    }
+
     /** Officers see every request, owners only those they are part of. */
     public List<TransferRequest> visibleTo(User user) {
         if (user instanceof Owner owner) {
             return requests.findBySellerOrBuyerOrderByIdDesc(owner, owner);
         }
         return requests.findAllByOrderByIdDesc();
+    }
+
+    private TransferRequest requestForBuyer(Owner buyer, Long requestId) {
+        TransferRequest request =
+                requests.findById(requestId)
+                        .orElseThrow(() -> ApiException.notFound("Transfer not found"));
+        if (!request.getBuyer().getId().equals(buyer.getId())) {
+            throw ApiException.forbidden("Only the buyer can accept this transfer");
+        }
+        return request;
     }
 
     private Vehicle transferableVehicle(Owner seller, Long vehicleId) {

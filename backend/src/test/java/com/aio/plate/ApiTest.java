@@ -74,6 +74,15 @@ public abstract class ApiTest {
         return postJson("/transfers", tokenFor(SELLER), body);
     }
 
+    /** Creates a request from the demo seller to the given buyer and returns its id. */
+    protected long transferTo(long vehicleId, String buyerCnic) throws Exception {
+        return read(requestTransfer(vehicleId, buyerCnic)).get("id").asLong();
+    }
+
+    protected ResultActions accept(long transferId, String buyerCnic) throws Exception {
+        return postAs(tokenFor(buyerCnic), "/transfers/" + transferId + "/accept");
+    }
+
     protected ResultActions getAs(String token, String path) throws Exception {
         return mvc.perform(signedIn(get(path), token));
     }
