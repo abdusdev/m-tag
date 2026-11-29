@@ -46,9 +46,9 @@ flowchart LR
 |------|------------|-----------|------|
 | Frontend | Next.js, Node 20 | `frontend` | 3000 |
 | Backend | Spring Boot 3, Java 21, Maven, Spring Web, Spring Data JPA | `backend` | 8080 |
-| Database | PostgreSQL, in Docker (with a data volume) or installed on the local machine | `db` (Docker option only) | 5432 inside Docker, 5433 on the host |
+| Database | PostgreSQL, with a data volume | `db` | 5432 inside Docker, 5433 on the host |
 
-With the Docker database, all three start with one `docker compose up`. With a local database, only the frontend and backend containers are needed (see [Configuration](#11-configuration)). The mocks are classes inside the backend, not separate services.
+All three run in Docker and start with one `docker compose up`. The data stays in the volume across restarts, and `docker compose down -v` deletes it. pgAdmin can view it at `localhost:5433`. The mocks are classes inside the backend, not separate services.
 
 ## 4. Backend layers
 
@@ -263,9 +263,11 @@ Nothing about the database is hardcoded. Values come from `.env`, and `.env.exam
 
 **Database options**
 
+The project uses the first row. The others stay possible because the database is never hardcoded.
+
 | Database runs in | Backend runs in | `SPRING_DATASOURCE_URL` |
 |------------------|-----------------|-------------------------|
-| Docker | Docker | `jdbc:postgresql://db:5432/aio` |
+| **Docker (default)** | **Docker** | `jdbc:postgresql://db:5432/aio` |
 | Docker | Local machine | `jdbc:postgresql://localhost:5433/aio` |
 | Local machine | Docker | `jdbc:postgresql://host.docker.internal:5432/aio` |
 | Local machine | Local machine | `jdbc:postgresql://localhost:5432/aio` |
