@@ -54,6 +54,14 @@ public abstract class ApiTest {
         return read(postJson("/vehicles", tokenFor(SELLER), vehicle(unique()))).get("id").asLong();
     }
 
+    /** Registers and approves a car for the given owner and returns its tag ID. */
+    protected String approvedTagFor(String cnic) throws Exception {
+        long id = read(postJson("/vehicles", tokenFor(cnic), vehicle(unique()))).get("id").asLong();
+        return read(postAs(tokenFor(OFFICER), "/vehicles/" + id + "/approve"))
+                .get("tagId")
+                .asText();
+    }
+
     protected ResultActions getAs(String token, String path) throws Exception {
         return mvc.perform(signedIn(get(path), token));
     }
