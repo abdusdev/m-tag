@@ -1,6 +1,10 @@
 # secrets
 .env
 
+# submission files
+demo.mp4
+submission.zip
+
 # backend
 target/
 
