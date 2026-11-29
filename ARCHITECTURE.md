@@ -46,9 +46,9 @@ flowchart LR
 |------|------------|-----------|------|
 | Frontend | Next.js, Node 20 | `frontend` | 3000 |
 | Backend | Spring Boot 3, Java 21, Maven, Spring Web, Spring Data JPA | `backend` | 8080 |
-| Database | PostgreSQL, with a data volume | `db` | 5432 inside Docker |
+| Database | PostgreSQL, in Docker (with a data volume) or installed on the local machine | `db` (Docker option only) | 5432 inside Docker, 5433 on the host |
 
-All three start with one `docker compose up`. The mocks are classes inside the backend, not separate services.
+With the Docker database, all three start with one `docker compose up`. With a local database, only the frontend and backend containers are needed (see [Configuration](#11-configuration)). The mocks are classes inside the backend, not separate services.
 
 ## 4. Backend layers
 
@@ -261,8 +261,18 @@ Nothing about the database is hardcoded. Values come from `.env`, and `.env.exam
 | `CORS_ORIGIN` | Backend | `http://localhost:3000` (default) |
 | `NEXT_PUBLIC_API_URL` | Frontend | `http://localhost:8080`, reachable from the browser |
 
-- To use a PostgreSQL on the Docker host: `jdbc:postgresql://host.docker.internal:5432/aio`.
-- Moving to a server later means changing only the datasource values.
+**Database options**
+
+| Database runs in | Backend runs in | `SPRING_DATASOURCE_URL` |
+|------------------|-----------------|-------------------------|
+| Docker | Docker | `jdbc:postgresql://db:5432/aio` |
+| Docker | Local machine | `jdbc:postgresql://localhost:5433/aio` |
+| Local machine | Docker | `jdbc:postgresql://host.docker.internal:5432/aio` |
+| Local machine | Local machine | `jdbc:postgresql://localhost:5432/aio` |
+
+- The Docker database is published on host port 5433 so it does not clash with a local PostgreSQL on 5432.
+- A local PostgreSQL needs the `aio` database created first. Change the port in the URL if it listens elsewhere.
+- Switching databases, or moving to a server later, means changing only the datasource values.
 - Tables are created automatically (`spring.jpa.hibernate.ddl-auto=update`).
 
 ## 12. Planned layout
