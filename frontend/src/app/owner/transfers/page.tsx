@@ -3,6 +3,8 @@
 import { Stack, Title } from "@mantine/core";
 
 import { type Column, DataTable } from "@/components/DataTable";
+import { PageHeader } from "@/components/PageHeader";
+import { RegistrationPlate } from "@/components/RegistrationPlate";
 import { RequireRole } from "@/components/RequireRole";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useSession } from "@/lib/session";
@@ -23,7 +25,10 @@ function MyTransfers() {
   }
 
   const columns: Column<Transfer>[] = [
-    { header: "Vehicle", cell: (transfer) => transfer.registrationNumber },
+    {
+      header: "Vehicle",
+      cell: (transfer) => <RegistrationPlate number={transfer.registrationNumber} />,
+    },
     { header: "Seller", cell: (transfer) => transfer.sellerName },
     { header: "Buyer", cell: (transfer) => transfer.buyerName },
     { header: "Status", cell: (transfer) => <StatusBadge status={transfer.status} /> },
@@ -39,9 +44,13 @@ function MyTransfers() {
   ];
 
   return (
-    <Stack>
-      <Title order={2}>Transfers</Title>
+    <Stack gap="lg">
+      <PageHeader
+        title="Transfers"
+        description="Sell a vehicle to another owner, or accept one that is being sold to you."
+      />
       <RequestTransferForm vehicles={vehicles.data ?? []} onSent={reload} />
+      <Title order={3}>Your transfers</Title>
       <DataTable rows={transfers.data} columns={columns} empty="No transfers yet." />
     </Stack>
   );

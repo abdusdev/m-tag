@@ -1,11 +1,14 @@
 "use client";
 
-import { Button, Group, NumberInput } from "@mantine/core";
+import { Button, Chip, Group, NumberInput, Stack } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
 
 import { postJson } from "@/lib/api";
+import { money } from "@/lib/format";
 import { showError, showSuccess } from "@/lib/notify";
+
+const quickAmounts = [500, 1000, 5000];
 
 export function TopUpForm({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
@@ -32,19 +35,33 @@ export function TopUpForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={form.onSubmit(submit)}>
-      <Group align="flex-start">
-        <NumberInput
-          aria-label="Amount"
-          placeholder="Amount in rupees"
-          min={1}
-          decimalScale={2}
-          hideControls
-          {...form.getInputProps("amount")}
-        />
-        <Button type="submit" loading={busy}>
-          Top up
-        </Button>
-      </Group>
+      <Stack gap="sm">
+        <Group gap="xs">
+          {quickAmounts.map((amount) => (
+            <Chip
+              key={amount}
+              checked={form.values.amount === amount}
+              onChange={() => form.setFieldValue("amount", amount)}
+            >
+              {money(amount)}
+            </Chip>
+          ))}
+        </Group>
+        <Group align="flex-start">
+          <NumberInput
+            aria-label="Amount"
+            placeholder="Or type an amount"
+            min={1}
+            decimalScale={2}
+            hideControls
+            flex={1}
+            {...form.getInputProps("amount")}
+          />
+          <Button type="submit" loading={busy}>
+            Top up
+          </Button>
+        </Group>
+      </Stack>
     </form>
   );
 }
