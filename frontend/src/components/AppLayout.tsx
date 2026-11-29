@@ -12,6 +12,7 @@ const links: { href: string; label: string; role?: Role }[] = [
   { href: "/", label: "Home" },
   { href: "/owner", label: "My vehicles", role: "OWNER" },
   { href: "/owner/wallet", label: "Wallet", role: "OWNER" },
+  { href: "/owner/transfers", label: "Transfers", role: "OWNER" },
   { href: "/officer", label: "Pending vehicles", role: "OFFICER" },
   { href: "/toll", label: "Toll scan" },
 ];

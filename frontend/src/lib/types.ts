@@ -11,6 +11,17 @@ export type Toll = {
   status: "PAID" | "UNPAID";
 };
 
+export type Transfer = {
+  id: number;
+  status: "PENDING" | "ACCEPTED" | "APPROVED" | "REJECTED";
+  registrationNumber: string;
+  sellerName: string;
+  sellerCnic: string;
+  buyerName: string;
+  buyerCnic: string;
+  approvedByName: string | null;
+};
+
 export type Vehicle = {
   id: number;
   chassisNumber: string;
