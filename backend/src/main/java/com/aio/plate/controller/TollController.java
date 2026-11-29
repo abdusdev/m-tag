@@ -1,8 +1,11 @@
 package com.aio.plate.controller;
 
+import com.aio.plate.model.Owner;
 import com.aio.plate.service.TollService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +25,11 @@ public class TollController {
     @PostMapping("/scan")
     public TollResponse scan(@Valid @RequestBody ScanRequest request) {
         return TollResponse.from(tolls.scan(request.tagId()));
+    }
+
+    @GetMapping("/history")
+    public List<TollResponse> history(Owner owner) {
+        return tolls.history(owner).stream().map(TollResponse::from).toList();
     }
 
     public record ScanRequest(@NotBlank(message = "Tag ID is required") String tagId) {}

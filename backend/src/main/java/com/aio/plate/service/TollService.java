@@ -1,5 +1,6 @@
 package com.aio.plate.service;
 
+import com.aio.plate.model.Owner;
 import com.aio.plate.model.TollStatus;
 import com.aio.plate.model.TollTransaction;
 import com.aio.plate.model.Vehicle;
@@ -9,6 +10,7 @@ import com.aio.plate.pattern.TollCalculator;
 import com.aio.plate.repository.TollTransactionRepository;
 import com.aio.plate.repository.VehicleRepository;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +45,12 @@ public class TollService {
         TollStatus status = charge(wallet, amount);
         AuditLogger.getInstance().record(tagId, "toll " + amount + " " + status + " at scan point");
         return transactions.save(new TollTransaction(wallet, vehicle, amount, status));
+    }
+
+    /** Tolls paid from, or owed by, this owner's wallet, newest first. */
+    @Transactional
+    public List<TollTransaction> history(Owner owner) {
+        return transactions.findByWalletOrderByTimeDescIdDesc(wallets.walletOf(owner));
     }
 
     private TollStatus charge(Wallet wallet, BigDecimal amount) {
