@@ -1,0 +1,64 @@
+package com.aio.plate;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+/** Shared helpers for tests that call the API with the seeded demo accounts. */
+@SpringBootTest
+@AutoConfigureMockMvc
+public abstract class ApiTest {
+
+    protected static final String SELLER = "11111-1111111-1";
+    protected static final String BUYER = "22222-2222222-2";
+    protected static final String OFFICER = "33333-3333333-3";
+    protected static final String UNVERIFIED = "44444-4444444-4";
+
+    @Autowired protected MockMvc mvc;
+    @Autowired protected ObjectMapper json;
+
+    protected String tokenFor(String cnic) throws Exception {
+        Map<String, String> body = Map.of("cnic", cnic, "password", "demo123");
+        return read(postJson("/auth/login", null, body).andExpect(status().isOk()))
+                .get("token")
+                .asText();
+    }
+
+    protected ResultActions getAs(String token, String path) throws Exception {
+        return mvc.perform(signedIn(get(path), token));
+    }
+
+    protected ResultActions postAs(String token, String path) throws Exception {
+        return mvc.perform(signedIn(post(path), token));
+    }
+
+    protected ResultActions postJson(String path, String token, Object body) throws Exception {
+        return mvc.perform(
+                signedIn(post(path), token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(body)));
+    }
+
+    protected JsonNode read(ResultActions result) throws Exception {
+        return json.readTree(result.andReturn().getResponse().getContentAsString());
+    }
+
+    private MockHttpServletRequestBuilder signedIn(
+            MockHttpServletRequestBuilder request, String token) {
+        return token == null
+                ? request
+                : request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+    }
+}

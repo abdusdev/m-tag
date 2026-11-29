@@ -27,6 +27,17 @@ docker compose up --build
 - Frontend: http://localhost:3000
 - Backend: http://localhost:8080
 
+## Demo accounts
+
+Created automatically on first start. The password is `DEMO_PASSWORD` from `.env` (default `demo123`).
+
+| Name | CNIC | Role |
+|------|------|------|
+| Demo Seller | 11111-1111111-1 | Owner |
+| Demo Buyer | 22222-2222222-2 | Owner |
+| Demo Unverified | 44444-4444444-4 | Owner (fails the mock identity check) |
+| Demo Officer | 33333-3333333-3 | Excise officer |
+
 ## Backend checks
 
 `./mvnw verify` (in `backend/`) runs the tests, the architecture rules, the format check (Spotless) and the lint rules (Checkstyle). It needs JDK 21, or run it inside Docker from the project folder:
