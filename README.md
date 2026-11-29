@@ -26,3 +26,13 @@ docker compose up --build
 
 - Frontend: http://localhost:3000
 - Backend: http://localhost:8080
+
+## Backend checks
+
+`./mvnw verify` (in `backend/`) runs the tests, the architecture rules, the format check (Spotless) and the lint rules (Checkstyle). It needs JDK 21, or run it inside Docker from the project folder:
+
+```powershell
+docker run --rm -v "${PWD}/backend:/app" -w /app maven:3.9-eclipse-temurin-21 ./mvnw -B verify
+```
+
+To fix formatting, replace `verify` with `spotless:apply`.
