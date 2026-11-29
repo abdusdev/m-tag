@@ -7,6 +7,7 @@ import com.aio.plate.model.User;
 import com.aio.plate.model.Vehicle;
 import com.aio.plate.model.VehicleStatus;
 import com.aio.plate.pattern.AuditLogger;
+import com.aio.plate.pattern.ClearanceService;
 import com.aio.plate.pattern.IdentityService;
 import com.aio.plate.pattern.TransferPublisher;
 import com.aio.plate.repository.TransferRequestRepository;
@@ -25,18 +26,21 @@ public class TransferService {
     private final UserRepository users;
     private final IdentityService identity;
     private final TransferPublisher publisher;
+    private final ClearanceService clearance;
 
     public TransferService(
             TransferRequestRepository requests,
             VehicleRepository vehicles,
             UserRepository users,
             IdentityService identity,
-            TransferPublisher publisher) {
+            TransferPublisher publisher,
+            ClearanceService clearance) {
         this.requests = requests;
         this.vehicles = vehicles;
         this.users = users;
         this.identity = identity;
         this.publisher = publisher;
+        this.clearance = clearance;
     }
 
     @Transactional
@@ -49,18 +53,14 @@ public class TransferService {
         return request;
     }
 
-    /** The buyer agrees. A failed identity check of either side ends the request. */
+    /** The buyer agrees. A failed identity or clearance check ends the request. */
     @Transactional
     public TransferRequest accept(Owner buyer, Long requestId) {
         TransferRequest request = requestForBuyer(buyer, requestId);
         if (request.getStatus() != TransferStatus.PENDING) {
             throw ApiException.conflict("This transfer is no longer waiting for the buyer");
         }
-        if (bothVerified(request)) {
-            request.accept();
-        } else {
-            request.reject();
-        }
+        runChecks(request);
         publisher.publish(request);
         AuditLogger.getInstance()
                 .record(buyer.getCnic(), "transfer " + requestId + " " + request.getStatus());
@@ -73,6 +73,24 @@ public class TransferService {
             return requests.findBySellerOrBuyerOrderByIdDesc(owner, owner);
         }
         return requests.findAllByOrderByIdDesc();
+    }
+
+    /** Identity first, then tax, challans and bank NOC, in the order of the swimlane diagram. */
+    private void runChecks(TransferRequest request) {
+        if (!bothVerified(request)) {
+            request.reject();
+            return;
+        }
+        List<String> outstanding =
+                clearance.outstandingFor(request.getVehicle().getRegistrationNumber());
+        if (request.checkConditions(outstanding)) {
+            request.accept();
+        } else {
+            AuditLogger.getInstance()
+                    .record(
+                            request.getBuyer().getCnic(),
+                            "transfer " + request.getId() + " blocked by " + outstanding);
+        }
     }
 
     private boolean bothVerified(TransferRequest request) {
