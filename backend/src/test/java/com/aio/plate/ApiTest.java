@@ -62,6 +62,18 @@ public abstract class ApiTest {
                 .asText();
     }
 
+    /** Returns the id of a new approved car owned by the demo seller. */
+    protected long approvedVehicleId() throws Exception {
+        long id = submitVehicle();
+        postAs(tokenFor(OFFICER), "/vehicles/" + id + "/approve");
+        return id;
+    }
+
+    protected ResultActions requestTransfer(long vehicleId, String buyerCnic) throws Exception {
+        Map<String, Object> body = Map.of("vehicleId", vehicleId, "buyerCnic", buyerCnic);
+        return postJson("/transfers", tokenFor(SELLER), body);
+    }
+
     protected ResultActions getAs(String token, String path) throws Exception {
         return mvc.perform(signedIn(get(path), token));
     }

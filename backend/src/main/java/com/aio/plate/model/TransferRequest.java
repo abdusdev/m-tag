@@ -1,0 +1,86 @@
+package com.aio.plate.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+public class TransferRequest {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TransferStatus status;
+
+    @ManyToOne(optional = false)
+    private Owner seller;
+
+    @ManyToOne(optional = false)
+    private Owner buyer;
+
+    @ManyToOne(optional = false)
+    private Vehicle vehicle;
+
+    @ManyToOne private ExciseOfficer approvedBy;
+
+    protected TransferRequest() {}
+
+    public TransferRequest(Vehicle vehicle, Owner buyer) {
+        this.vehicle = vehicle;
+        this.seller = vehicle.getOwner();
+        this.buyer = buyer;
+        this.status = TransferStatus.PENDING;
+    }
+
+    public void accept() {
+        moveTo(TransferStatus.ACCEPTED);
+    }
+
+    public void approve(ExciseOfficer officer) {
+        moveTo(TransferStatus.APPROVED);
+        this.approvedBy = officer;
+    }
+
+    public void reject() {
+        moveTo(TransferStatus.REJECTED);
+    }
+
+    private void moveTo(TransferStatus next) {
+        if (!status.canMoveTo(next)) {
+            throw new IllegalStateException("A " + status + " transfer cannot become " + next);
+        }
+        status = next;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public TransferStatus getStatus() {
+        return status;
+    }
+
+    public Owner getSeller() {
+        return seller;
+    }
+
+    public Owner getBuyer() {
+        return buyer;
+    }
+
+    public Vehicle getVehicle() {
+        return vehicle;
+    }
+
+    public ExciseOfficer getApprovedBy() {
+        return approvedBy;
+    }
+}
