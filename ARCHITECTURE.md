@@ -44,7 +44,7 @@ flowchart LR
 
 | Part | Technology | Container | Port |
 |------|------------|-----------|------|
-| Frontend | Next.js, Node 20 | `frontend` | 3000 |
+| Frontend | Next.js, Mantine, Node 20 | `frontend` | 3000 |
 | Backend | Spring Boot 3, Java 21, Maven, Spring Web, Spring Data JPA | `backend` | 8080 |
 | Database | PostgreSQL, installed on the local machine | none | 5432 |
 
@@ -240,6 +240,8 @@ The transfer request's `ACCEPTED` step and the handling of a failed identity che
 Optional patterns are added only if they do not add much code.
 
 ## 10. Frontend pages
+
+All UI elements come from **Mantine**. One theme file (`frontend/src/theme.ts`) sets colors and shapes, and every page sits in a shared header and sidebar layout. Custom CSS is used only where Mantine cannot do the job.
 
 | Page | Contents |
 |------|----------|
