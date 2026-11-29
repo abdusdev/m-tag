@@ -31,7 +31,7 @@ function MyWallet() {
         <Stack>
           <div>
             <Text size="sm" c="dimmed">
-              Balance
+              Wallet {wallet.data?.walletId} balance
             </Text>
             <Title order={1} c="teal">
               {wallet.data ? money(wallet.data.balance) : "..."}

@@ -43,7 +43,7 @@ The password is `DEMO_PASSWORD` from `.env` (default `demo123`).
 1. **Seller:** register a vehicle on *My vehicles*. It shows PENDING.
 2. **Officer:** approve it on *Pending vehicles*.
 3. **Seller:** copy the tag ID, then top up 500 on *Wallet*.
-4. **Toll scan:** enter the tag ID. The toll is PAID.
+4. **Toll scan:** choose a plaza and enter the tag ID. The toll is PAID.
 5. **Successful transfer:** the seller requests it on *Transfers* with the buyer's CNIC, the buyer accepts, the officer approves it on *Pending transfers*.
 6. **Toll scan again:** the toll now goes to the buyer's empty wallet and is UNPAID. The seller keeps their money.
 7. **Rejected transfer (identity):** the buyer requests a transfer to Demo Unverified, who accepts. The identity check fails and the request is REJECTED.
@@ -51,15 +51,30 @@ The password is `DEMO_PASSWORD` from `.env` (default `demo123`).
 
 ## Design patterns
 
+Diagram names refer to the Module 2 UML, iteration 3 (final).
+
 | Pattern | Classes | UML diagram | Why |
 |---------|---------|-------------|-----|
-| Singleton | `AuditLogger` | Class diagram | One shared place records actions. Written by hand, not relying on Spring. |
+| Singleton | `AuditLogger` | Swimlane: "Save record in audit log" | One shared place records actions. Written by hand, not relying on Spring. |
 | Factory | `UserFactory` creates `Owner` or `ExciseOfficer` | Class diagram: `User` hierarchy | Callers pick a role without naming a concrete class. |
-| Strategy | `TollStrategy`, `CarToll`, `TruckToll`, `BusToll`, selected by `TollCalculator` | Class diagram, toll scan flow | A new vehicle category needs a new strategy, not a change to the toll service. |
-| Observer | `TransferPublisher`, `TransferListener`, `PartyNotifier` | Ownership transfer sequence diagram | Seller and buyer are notified without the transfer rules knowing how. |
-| Adapter | `IdentityService` / `MockNadraAdapter`, `PaymentService` / `MockGatewayAdapter` | Ownership transfer sequence diagram, system overview | Outside systems sit behind our own interfaces and can be replaced. |
-| State | `VehicleStatus`, `TransferStatus` with `canMoveTo` | State diagrams | Statuses move only in a fixed order. |
-| Proxy | `OfficerOnlyVehicleReview`, `OfficerOnlyTransferReview` | Class diagram, approval flows | The role check stays in front of the business rules. |
+| Strategy | `TollStrategy`, `CarToll`, `TruckToll`, `BusToll`, selected by `TollCalculator` | Use case: Identify Vehicle and Deduct Toll; class diagram: `Vehicle.category` | A new vehicle category needs a new strategy, not a change to the toll service. |
+| Observer | `TransferPublisher`, `TransferListener`, `PartyNotifier` | Swimlane: confirmations to seller and buyer | Seller and buyer are notified without the transfer rules knowing how. |
+| Adapter | `IdentityService` / `MockNadraAdapter`, `PaymentService` / `MockGatewayAdapter`, `ClearanceService` / `MockClearanceAdapter` | Use case: NADRA, Payment Gateway, Check Transfer Conditions | Outside systems sit behind our own interfaces and can be replaced. |
+| State | `PlateStatus` and `ActiveState` in `Plate`; `VehicleStatus`; `TransferStatus` | State machine (plate) | Objects move only along allowed transitions. |
+| Proxy | `OfficerOnlyVehicleReview`, `OfficerOnlyTransferReview` | Use case: Excise Officer actions | The role check stays in front of the business rules. |
+
+## Differences from the Module 2 diagrams
+
+| Difference | Reason |
+|------------|--------|
+| The owner submits a vehicle (PENDING) and the officer approves it | Later build decision |
+| A vehicle has no plate until it is approved, and a request has no officer until then | Follows from that decision |
+| `Vehicle.status`, `User.password` and `role` are added | Needed for approval and sign-in |
+| `Notification` is added | Stores the observer's messages |
+| `rollback()` is not a method: the database transaction undoes a failed `commit()` | The framework already guarantees it |
+| Report lost or stolen plate, and look up vehicle (police), are not built | Only the four modules are in scope |
+| Suspend, block and destroy exist in `Plate` but no screen triggers them | They belong to the use cases that are not built |
+| Identity verification and transfer conditions use mock adapters | NADRA and the records are outside systems |
 
 ## Design principles
 

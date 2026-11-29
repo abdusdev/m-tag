@@ -56,9 +56,14 @@ public class TransferRequest {
         moveTo(TransferStatus.ACCEPTED);
     }
 
-    public void approve(ExciseOfficer officer) {
+    /**
+     * Applies the approved sale: records the officer and moves the owner and wallet links to the
+     * buyer. Rollback is done by the database transaction around this call.
+     */
+    public void commit(ExciseOfficer officer, Wallet buyersWallet) {
         moveTo(TransferStatus.APPROVED);
         this.approvedBy = officer;
+        vehicle.transferTo(buyersWallet);
     }
 
     public void reject() {

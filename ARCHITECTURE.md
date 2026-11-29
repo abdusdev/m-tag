@@ -73,6 +73,7 @@ classDiagram
         cnic
         password
         role
+        login()
     }
     class Owner
     class ExciseOfficer
@@ -86,11 +87,18 @@ classDiagram
     class Plate {
         tagId
         status
+        activate()
+        block()
     }
     class Wallet {
+        walletId
         balance
         topUp()
         deduct()
+    }
+    class TollPlaza {
+        name
+        location
     }
     class TollTransaction {
         time
@@ -103,6 +111,8 @@ classDiagram
         buyer
         vehicle
         approvedBy
+        checkConditions()
+        commit()
     }
 
     User <|-- Owner
@@ -111,6 +121,8 @@ classDiagram
     Owner "1" --> "0..*" Vehicle
     Vehicle "1" --> "0..1" Plate
     Wallet "1" --> "0..*" TollTransaction
+    Vehicle "0..*" --> "1" Wallet : charged to
+    TollTransaction "0..*" --> "1" TollPlaza : at
     Vehicle "1" --> "0..*" TollTransaction
     TransferRequest "0..*" --> "1" Vehicle
     TransferRequest "0..*" --> "2" Owner : seller, buyer
@@ -122,6 +134,7 @@ classDiagram
 - `chassisNumber` and `engineNumber` are unique and never change.
 - A vehicle has at most one plate, created on approval.
 - An owner has exactly one wallet.
+- A vehicle is charged to one wallet. A sale moves the owner and wallet links together.
 - A toll transaction belongs to the wallet that was linked at scan time, so history stays with the seller after a sale.
 
 ## 6. Main flows
@@ -134,6 +147,7 @@ sequenceDiagram
     actor Officer
     participant API as Backend
     Owner->>API: Submit vehicle details
+    API->>API: Verify identity with NADRA
     API-->>Owner: Saved as PENDING
     Officer->>API: Approve or reject
     alt approved
@@ -154,21 +168,22 @@ sequenceDiagram
     participant NADRA as IdentityService
     Seller->>API: Request transfer (buyer CNIC)
     Buyer->>API: Accept
-    API->>NADRA: Verify identity
+    API->>NADRA: Verify seller and buyer
     NADRA-->>API: Result
+    API->>API: Check tax, challans and bank NOC
     Officer->>API: Approve or reject
-    API->>API: On approve, change vehicle owner in one transaction
+    API->>API: On approve, change owner and wallet link in one transaction
     API-->>Seller: Notification
     API-->>Buyer: Notification
 ```
 
-The wallet is reached through the owner, so changing the vehicle's owner also moves toll billing to the buyer's wallet.
+A failed identity or condition check rejects the request. Approval moves the vehicle to the buyer's wallet, so later tolls are billed to the buyer.
 
 ### Toll scan
 
 ```mermaid
 flowchart TD
-    A["Scan tag ID"] --> B["Find plate, vehicle, owner, wallet"]
+    A["Scan tag ID at a plaza"] --> B["Find plate, vehicle, wallet"]
     B --> C["TollStrategy by vehicle category"]
     C --> D{"Balance enough?"}
     D -->|Yes| E["Deduct and record PAID"]
@@ -188,6 +203,27 @@ stateDiagram-v2
     PENDING --> REJECTED
 ```
 
+**Plate**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Manufactured
+    Manufactured --> Issued : issue to vehicle
+    Issued --> Active : activate
+    state Active {
+        [*] --> Idle
+        Idle --> TransferPending : transfer requested
+        TransferPending --> Idle : approved or rejected
+    }
+    Active --> Suspended : unpaid dues
+    Suspended --> Active : dues paid
+    Active --> Blocked : lost or stolen
+    Suspended --> Blocked : lost or stolen
+    Active --> Destroyed : surrender
+    Blocked --> Destroyed : replaced
+    Destroyed --> [*]
+```
+
 **Transfer request**
 
 ```mermaid
@@ -197,13 +233,13 @@ stateDiagram-v2
     Accepted: ACCEPTED
     Approved: APPROVED
     Rejected: REJECTED
-    Requested --> Accepted: buyer accepts, identity verified
-    Requested --> Rejected: identity check fails or officer rejects
+    Requested --> Accepted: buyer accepts, checks pass
+    Requested --> Rejected: a check fails or officer rejects
     Accepted --> Approved: officer approves
     Accepted --> Rejected: officer rejects
 ```
 
-The identity check runs when the buyer accepts. A buyer who fails it ends the request as `REJECTED`.
+The identity and condition checks run when the buyer accepts. A failure ends the request as `REJECTED`.
 
 ## 8. API
 
@@ -222,7 +258,8 @@ The identity check runs when the buyer accepts. A buyer who fails it ends the re
 | `POST /transfers/{id}/reject` | Officer | Reject a transfer |
 | `GET /wallet` | Owner | View the wallet |
 | `POST /wallet/topup` | Owner | Add money |
-| `POST /toll/scan` | Toll point, no login | Charge a toll for a tag ID |
+| `GET /toll/plazas` | Toll point, no login | List the toll plazas |
+| `POST /toll/scan` | Toll point, no login | Charge a toll for a tag ID at a plaza |
 | `GET /toll/history` | Owner | View toll history |
 
 ## 9. Design patterns
@@ -233,8 +270,8 @@ The identity check runs when the buyer accepts. A buyer who fails it ends the re
 | Factory | `UserFactory.create(role)` | Builds an `Owner` or `ExciseOfficer` without the caller knowing the class |
 | Strategy | `TollStrategy`: `CarToll`, `TruckToll`, `BusToll` | A new toll rule needs no change to the toll service |
 | Observer | `TransferPublisher`, `TransferListener`, `PartyNotifier` | Notification stays separate from transfer logic |
-| Adapter | `IdentityService` / `MockNadraAdapter`, `PaymentService` / `MockGatewayAdapter` | Real outside systems can replace the mocks later |
-| State | `VehicleStatus` and `TransferStatus` with `canMoveTo` | Statuses move only in a fixed order |
+| Adapter | `IdentityService` / `MockNadraAdapter`, `PaymentService` / `MockGatewayAdapter`, `ClearanceService` / `MockClearanceAdapter` | Real outside systems can replace the mocks later |
+| State | `PlateStatus`, `VehicleStatus` and `TransferStatus` with `canMoveTo` | Objects move only along allowed transitions |
 | Proxy | `OfficerOnlyVehicleReview`, `OfficerOnlyTransferReview` | Access control stays outside business logic |
 
 ## 10. Frontend pages
@@ -296,8 +333,10 @@ ARCHITECTURE.md
 | Sign-in | A token held in backend memory; a restart signs everyone out |
 | Toll amounts | Car 100, bus 250, truck 400 |
 | Toll status | `PAID`, `UNPAID` |
-| Plate status | `ACTIVE` |
+| Plate status | The Module 2 state machine; approval issues and activates the plate |
+| Toll plazas | Three are seeded |
+| Transfer conditions | Mocked: registration numbers ending `-TAX`, `-CHL` or `-NOC` are blocked |
 | Notifications | Saved in a `Notification` table and logged |
 | Audit | `AuditLogger` writes to the application log |
 
-The class and relationship names above follow the project brief and need to be checked against the Module 2 UML.
+The classes and relationships follow the Module 2 UML, iteration 3. Differences are listed in [README.md](README.md).

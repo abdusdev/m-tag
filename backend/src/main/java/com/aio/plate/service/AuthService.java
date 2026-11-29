@@ -25,7 +25,7 @@ public class AuthService {
     public Login login(String cnic, String password) {
         User user =
                 users.findByCnic(cnic)
-                        .filter(found -> encoder.matches(password, found.getPassword()))
+                        .filter(found -> found.login(hash -> encoder.matches(password, hash)))
                         .orElse(null);
         if (user == null) {
             AuditLogger.getInstance().record(cnic, "login failed");

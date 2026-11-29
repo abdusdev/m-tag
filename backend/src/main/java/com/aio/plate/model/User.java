@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
+import java.util.function.Predicate;
 
 /** A person who can sign in. The subclass decides the role. */
 @Entity
@@ -40,6 +41,14 @@ public abstract class User {
 
     public abstract Role getRole();
 
+    /**
+     * True when the password check accepts this user's stored hash. The caller supplies the check,
+     * so the model does not depend on how passwords are encoded.
+     */
+    public boolean login(Predicate<String> passwordCheck) {
+        return passwordCheck.test(password);
+    }
+
     public Long getId() {
         return id;
     }
@@ -50,10 +59,5 @@ public abstract class User {
 
     public String getCnic() {
         return cnic;
-    }
-
-    /** The stored password hash, never the plain password. */
-    public String getPassword() {
-        return password;
     }
 }
