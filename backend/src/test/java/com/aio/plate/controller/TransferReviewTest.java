@@ -31,6 +31,20 @@ class TransferReviewTest extends ApiTest {
     }
 
     @Test
+    void tollsAfterApprovalAreChargedToTheBuyersWallet() throws Exception {
+        long vehicle = approvedVehicleId();
+        decide(acceptedTransfer(vehicle), "approve").andExpect(status().isOk());
+        String tag = read(getAs(tokenFor(BUYER), "/vehicles/mine")).get(0).get("tagId").asText();
+
+        String toll = read(scanTag(tag)).get("id").asText();
+
+        assertThat(read(getAs(tokenFor(BUYER), "/toll/history")).findValuesAsText("id"))
+                .contains(toll);
+        assertThat(read(getAs(tokenFor(SELLER), "/toll/history")).findValuesAsText("id"))
+                .doesNotContain(toll);
+    }
+
+    @Test
     void cannotApproveBeforeTheBuyerAccepts() throws Exception {
         long transfer = transferTo(approvedVehicleId(), BUYER);
 

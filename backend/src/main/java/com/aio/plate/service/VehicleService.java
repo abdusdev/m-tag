@@ -13,8 +13,11 @@ public class VehicleService {
 
     private final VehicleRepository vehicles;
 
-    public VehicleService(VehicleRepository vehicles) {
+    private final WalletService wallets;
+
+    public VehicleService(VehicleRepository vehicles, WalletService wallets) {
         this.vehicles = vehicles;
+        this.wallets = wallets;
     }
 
     @Transactional
@@ -27,7 +30,7 @@ public class VehicleService {
                                 details.engineNumber(),
                                 details.registrationNumber(),
                                 details.category(),
-                                owner));
+                                wallets.walletOf(owner)));
         AuditLogger.getInstance()
                 .record(owner.getCnic(), "submitted vehicle " + vehicle.getRegistrationNumber());
         return vehicle;

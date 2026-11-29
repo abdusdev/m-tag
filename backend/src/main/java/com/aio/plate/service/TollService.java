@@ -48,7 +48,7 @@ public class TollService {
         Vehicle vehicle =
                 vehicles.findByPlateTagId(tagId.trim().toUpperCase(Locale.ROOT))
                         .orElseThrow(() -> ApiException.notFound("Unknown tag ID"));
-        Wallet wallet = wallets.walletOf(vehicle.getOwner());
+        Wallet wallet = vehicle.getWallet();
         BigDecimal amount = calculator.tollFor(vehicle.getCategory());
         TollStatus status = charge(wallet, amount);
         AuditLogger.getInstance()

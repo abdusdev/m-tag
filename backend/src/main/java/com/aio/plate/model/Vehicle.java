@@ -39,6 +39,10 @@ public class Vehicle {
     @ManyToOne(optional = false)
     private Owner owner;
 
+    /** The wallet tolls are charged to. It changes together with the owner. */
+    @ManyToOne(optional = false)
+    private Wallet wallet;
+
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "plate_id", unique = true)
     private Plate plate;
@@ -50,12 +54,13 @@ public class Vehicle {
             String engineNumber,
             String registrationNumber,
             VehicleCategory category,
-            Owner owner) {
+            Wallet wallet) {
         this.chassisNumber = chassisNumber;
         this.engineNumber = engineNumber;
         this.registrationNumber = registrationNumber;
         this.category = category;
-        this.owner = owner;
+        this.owner = wallet.getOwner();
+        this.wallet = wallet;
         this.status = VehicleStatus.PENDING;
     }
 
@@ -69,12 +74,16 @@ public class Vehicle {
         moveTo(VehicleStatus.REJECTED);
     }
 
-    /** A sale changes only this link. The plate and its tag ID stay on the car. */
-    public void transferTo(Owner newOwner) {
+    /**
+     * A sale changes only the owner and wallet links, together. The plate and its tag ID stay on
+     * the car, and the old wallet stays with the seller.
+     */
+    public void transferTo(Wallet newWallet) {
         if (status != VehicleStatus.APPROVED) {
             throw new IllegalStateException("Only an approved vehicle can change owner");
         }
-        this.owner = newOwner;
+        this.owner = newWallet.getOwner();
+        this.wallet = newWallet;
     }
 
     private void moveTo(VehicleStatus next) {
@@ -110,6 +119,10 @@ public class Vehicle {
 
     public Owner getOwner() {
         return owner;
+    }
+
+    public Wallet getWallet() {
+        return wallet;
     }
 
     public Plate getPlate() {
