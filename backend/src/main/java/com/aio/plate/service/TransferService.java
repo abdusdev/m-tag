@@ -116,7 +116,7 @@ public class TransferService {
         if (vehicle.getStatus() != VehicleStatus.APPROVED) {
             throw ApiException.conflict("Only an approved vehicle can be transferred");
         }
-        if (requests.existsByVehicleAndStatusIn(vehicle, TransferStatus.OPEN)) {
+        if (vehicle.getPlate().isTransferPending()) {
             throw ApiException.conflict("This vehicle already has an open transfer");
         }
         return vehicle;

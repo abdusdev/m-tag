@@ -64,10 +64,23 @@ public class Vehicle {
         this.status = VehicleStatus.PENDING;
     }
 
-    /** Approval is the only way a vehicle gets its plate. */
+    /** Approval is the only way a vehicle gets its plate. The plate is issued and activated. */
     public void approve(Plate newPlate) {
         moveTo(VehicleStatus.APPROVED);
+        newPlate.issue();
+        newPlate.activate();
         this.plate = newPlate;
+    }
+
+    public void startTransfer() {
+        if (plate == null) {
+            throw new IllegalStateException("Only a vehicle with a plate can be transferred");
+        }
+        plate.startTransfer();
+    }
+
+    public void finishTransfer() {
+        plate.finishTransfer();
     }
 
     public void reject() {

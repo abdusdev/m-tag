@@ -17,6 +17,10 @@ const columns: Column<Vehicle>[] = [
   { header: "Engine", cell: (vehicle) => vehicle.engineNumber },
   { header: "Status", cell: (vehicle) => <StatusBadge status={vehicle.status} /> },
   { header: "Tag ID", cell: (vehicle) => (vehicle.tagId ? <Code>{vehicle.tagId}</Code> : "-") },
+  {
+    header: "Plate",
+    cell: (vehicle) => (vehicle.plateState ? <StatusBadge status={vehicle.plateState} /> : "-"),
+  },
 ];
 
 function MyVehicles() {

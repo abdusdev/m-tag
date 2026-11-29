@@ -14,7 +14,8 @@ public record VehicleResponse(
         VehicleCategory category,
         VehicleStatus status,
         String ownerName,
-        String tagId) {
+        String tagId,
+        String plateState) {
 
     static VehicleResponse from(Vehicle vehicle) {
         Plate plate = vehicle.getPlate();
@@ -26,7 +27,12 @@ public record VehicleResponse(
                 vehicle.getCategory(),
                 vehicle.getStatus(),
                 vehicle.getOwner().getName(),
-                plate == null ? null : plate.getTagId());
+                plate == null ? null : plate.getTagId(),
+                plate == null ? null : stateOf(plate));
+    }
+
+    private static String stateOf(Plate plate) {
+        return plate.isTransferPending() ? plate.getActiveState().name() : plate.getStatus().name();
     }
 
     static List<VehicleResponse> from(List<Vehicle> vehicles) {

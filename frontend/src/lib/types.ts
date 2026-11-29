@@ -34,4 +34,5 @@ export type Vehicle = {
   status: "PENDING" | "APPROVED" | "REJECTED";
   ownerName: string;
   tagId: string | null;
+  plateState: string | null;
 };
