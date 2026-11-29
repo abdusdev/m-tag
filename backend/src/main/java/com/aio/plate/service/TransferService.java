@@ -49,14 +49,14 @@ public class TransferService {
         return request;
     }
 
-    /** The buyer agrees. A buyer who fails the identity check ends the request. */
+    /** The buyer agrees. A failed identity check of either side ends the request. */
     @Transactional
     public TransferRequest accept(Owner buyer, Long requestId) {
         TransferRequest request = requestForBuyer(buyer, requestId);
         if (request.getStatus() != TransferStatus.PENDING) {
             throw ApiException.conflict("This transfer is no longer waiting for the buyer");
         }
-        if (identity.verify(buyer.getCnic())) {
+        if (bothVerified(request)) {
             request.accept();
         } else {
             request.reject();
@@ -73,6 +73,11 @@ public class TransferService {
             return requests.findBySellerOrBuyerOrderByIdDesc(owner, owner);
         }
         return requests.findAllByOrderByIdDesc();
+    }
+
+    private boolean bothVerified(TransferRequest request) {
+        return identity.verify(request.getSeller().getCnic())
+                && identity.verify(request.getBuyer().getCnic());
     }
 
     private TransferRequest requestForBuyer(Owner buyer, Long requestId) {
