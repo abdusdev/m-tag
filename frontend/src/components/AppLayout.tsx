@@ -1,16 +1,30 @@
 "use client";
 
-import { AppShell, Burger, Group, NavLink, Title } from "@mantine/core";
+import { AppShell, Burger, Button, Group, NavLink, Text, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
-// Sidebar entries. New pages add their link here.
-const links = [{ href: "/", label: "Home" }];
+import { clearSession, type Role, useSession } from "@/lib/session";
+
+// Sidebar entries. A link with a role is shown only to that role.
+const links: { href: string; label: string; role?: Role }[] = [
+  { href: "/", label: "Home" },
+  { href: "/owner", label: "My vehicles", role: "OWNER" },
+  { href: "/officer", label: "Pending vehicles", role: "OFFICER" },
+];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [opened, { toggle, close }] = useDisclosure();
   const pathname = usePathname();
+  const router = useRouter();
+  const session = useSession();
+  const visible = links.filter((link) => !link.role || link.role === session?.role);
+
+  function logOut() {
+    clearSession();
+    router.push("/login");
+  }
 
   return (
     <AppShell
@@ -19,22 +33,39 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       padding="md"
     >
       <AppShell.Header>
-        <Group h="100%" px="md">
-          <Burger
-            opened={opened}
-            onClick={toggle}
-            hiddenFrom="sm"
-            size="sm"
-            aria-label="Toggle navigation"
-          />
-          <Title order={3} c="teal">
-            All in One Plate
-          </Title>
+        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+          <Group wrap="nowrap">
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              aria-label="Toggle navigation"
+            />
+            <Title order={3} c="teal" lineClamp={1}>
+              All in One Plate
+            </Title>
+          </Group>
+          {session && (
+            <Group wrap="nowrap">
+              <Text size="sm" visibleFrom="sm">
+                {session.name}
+              </Text>
+              <Button variant="light" size="xs" onClick={logOut}>
+                Log out
+              </Button>
+            </Group>
+          )}
+          {session === null && (
+            <Button component={Link} href="/login" size="xs">
+              Log in
+            </Button>
+          )}
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar p="sm">
-        {links.map((link) => (
+        {visible.map((link) => (
           <NavLink
             key={link.href}
             component={Link}
