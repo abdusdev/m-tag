@@ -43,10 +43,10 @@ public class WalletController {
                             message = "Amount is too large or too precise")
                     BigDecimal amount) {}
 
-    public record WalletResponse(BigDecimal balance) {
+    public record WalletResponse(Long walletId, BigDecimal balance) {
 
         static WalletResponse from(Wallet wallet) {
-            return new WalletResponse(wallet.getBalance());
+            return new WalletResponse(wallet.getWalletId(), wallet.getBalance());
         }
     }
 }

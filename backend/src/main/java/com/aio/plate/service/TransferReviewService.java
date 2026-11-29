@@ -3,7 +3,6 @@ package com.aio.plate.service;
 import com.aio.plate.model.ExciseOfficer;
 import com.aio.plate.model.TransferRequest;
 import com.aio.plate.model.User;
-import com.aio.plate.model.Vehicle;
 import com.aio.plate.pattern.AuditLogger;
 import com.aio.plate.pattern.TransferPublisher;
 import com.aio.plate.repository.TransferRequestRepository;
@@ -30,19 +29,17 @@ public class TransferReviewService implements TransferReview {
     }
 
     /**
-     * Moves the owner and wallet links to the buyer and closes the request in one transaction, so
-     * later tolls are charged to the buyer.
+     * Commits the sale in one transaction. Any failure rolls back the owner link, the wallet link
+     * and the request status together (the rollback of the diagrams).
      */
     @Override
     @Transactional
     public TransferRequest approve(Long requestId, User actor) {
         TransferRequest request = find(requestId);
-        Vehicle vehicle = request.getVehicle();
-        if (!vehicle.getOwner().getId().equals(request.getSeller().getId())) {
+        if (!request.getVehicle().getOwner().getId().equals(request.getSeller().getId())) {
             throw ApiException.conflict("The seller no longer owns this vehicle");
         }
-        request.approve(officer(actor));
-        vehicle.transferTo(wallets.walletOf(request.getBuyer()));
+        request.commit(officer(actor), wallets.walletOf(request.getBuyer()));
         return saved(request, actor);
     }
 

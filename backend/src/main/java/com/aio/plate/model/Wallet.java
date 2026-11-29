@@ -16,7 +16,8 @@ public class Wallet {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id")
+    private Long walletId;
 
     /** Stops two tolls at the same moment from spending the same money. */
     @Version private long version;
@@ -58,8 +59,8 @@ public class Wallet {
         }
     }
 
-    public Long getId() {
-        return id;
+    public Long getWalletId() {
+        return walletId;
     }
 
     public BigDecimal getBalance() {
