@@ -4,4 +4,14 @@ A number plate that holds only a tag ID, linked in the database to the vehicle, 
 
 **Stack:** Next.js, Spring Boot 3 (Java 21), PostgreSQL, Docker Compose.
 
-**Status:** design stage. See [ARCHITECTURE.md](ARCHITECTURE.md).
+**Status:** in development. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Database setup
+
+The project uses the PostgreSQL installed on your machine.
+
+1. Create the database once, in pgAdmin or with `CREATE DATABASE aio;`.
+2. Copy `.env.example` to `.env`.
+3. Put your PostgreSQL username and password in `.env`. Change the port in the URL if PostgreSQL is not on 5432.
+
+Tables are created automatically when the backend starts.
