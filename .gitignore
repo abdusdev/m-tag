@@ -1,0 +1,11 @@
+# secrets
+.env
+
+# backend
+target/
+
+# frontend
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
