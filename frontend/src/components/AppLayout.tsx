@@ -5,6 +5,7 @@ import { useDisclosure } from "@mantine/hooks";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+import { postJson } from "@/lib/api";
 import { clearSession, type Role, useSession } from "@/lib/session";
 
 // Sidebar entries. A link with a role is shown only to that role.
@@ -25,7 +26,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const session = useSession();
   const visible = links.filter((link) => !link.role || link.role === session?.role);
 
-  function logOut() {
+  async function logOut() {
+    // The browser signs out even when the backend cannot be reached
+    await postJson("/auth/logout").catch(() => undefined);
     clearSession();
     router.push("/login");
   }
@@ -61,9 +64,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </Group>
           )}
           {session === null && (
-            <Button component={Link} href="/login" size="xs">
-              Log in
-            </Button>
+            <Group gap="xs" wrap="nowrap">
+              <Button component={Link} href="/login" size="xs">
+                Log in
+              </Button>
+              <Button component={Link} href="/signup" size="xs" variant="light">
+                Sign up
+              </Button>
+            </Group>
           )}
         </Group>
       </AppShell.Header>

@@ -22,7 +22,7 @@ flowchart LR
 
 | # | Module | What it does |
 |---|--------|--------------|
-| 0 | Login | Sign in as `OWNER` or `OFFICER`. Deliberately simple security. |
+| 0 | Login | Owners sign up; everyone signs in as `OWNER` or `OFFICER`. Deliberately simple security. |
 | 1 | Vehicle Registration | An owner submits a vehicle, an officer approves or rejects it, approval creates a plate. |
 | 2 | Ownership Transfer | A seller requests, the buyer accepts, identity is checked, an officer approves. |
 | 3 | Wallet and Toll | An owner tops up a wallet, a toll scan deducts the toll by vehicle category. |
@@ -245,7 +245,9 @@ The identity and condition checks run when the buyer accepts. A failure ends the
 
 | Method and path | Who | Purpose |
 |-----------------|-----|---------|
+| `POST /auth/signup` | Anyone | Create an owner account |
 | `POST /auth/login` | Anyone | Log in |
+| `POST /auth/logout` | Signed-in user | End the session |
 | `POST /vehicles` | Owner | Submit a vehicle |
 | `GET /vehicles/mine` | Owner | List own vehicles |
 | `GET /vehicles/pending` | Officer | List pending vehicles |
@@ -281,6 +283,7 @@ All UI elements come from **Mantine**. One theme file (`frontend/src/theme.ts`) 
 | Page | Contents |
 |------|----------|
 | Login | Sign in |
+| Sign up | Create an owner account |
 | My vehicles | Owner: own vehicles and registration form |
 | Wallet | Owner: balance, top-up and toll history |
 | Transfers | Owner: request form, own requests and Accept |
@@ -329,7 +332,8 @@ ARCHITECTURE.md
 
 | Topic | Decision |
 |-------|----------|
-| User accounts | Demo owners and one officer are seeded through `UserFactory`; there is no sign-up |
+| User accounts | Owners sign up; demo owners and the officer are seeded. All are created through `UserFactory` |
+| Identity check | The mock passes every well-formed CNIC except `44444-4444444-4` |
 | Sign-in | A token held in backend memory; a restart signs everyone out |
 | Toll amounts | Car 100, bus 250, truck 400 |
 | Toll status | `PAID`, `UNPAID` |

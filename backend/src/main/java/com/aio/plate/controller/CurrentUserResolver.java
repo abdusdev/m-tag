@@ -24,6 +24,12 @@ public class CurrentUserResolver implements HandlerMethodArgumentResolver {
         this.auth = auth;
     }
 
+    /** Returns the token of an "Authorization: Bearer ..." header, or null. */
+    static String tokenFrom(String header) {
+        boolean hasToken = header != null && header.startsWith(PREFIX);
+        return hasToken ? header.substring(PREFIX.length()) : null;
+    }
+
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
         return User.class.isAssignableFrom(parameter.getParameterType());
@@ -35,9 +41,7 @@ public class CurrentUserResolver implements HandlerMethodArgumentResolver {
             ModelAndViewContainer container,
             NativeWebRequest request,
             WebDataBinderFactory binderFactory) {
-        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        boolean hasToken = header != null && header.startsWith(PREFIX);
-        User user = auth.userFor(hasToken ? header.substring(PREFIX.length()) : null);
+        User user = auth.userFor(tokenFrom(request.getHeader(HttpHeaders.AUTHORIZATION)));
         if (!parameter.getParameterType().isInstance(user)) {
             throw ApiException.forbidden("Your role cannot do this");
         }

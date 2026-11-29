@@ -1,55 +1,47 @@
 "use client";
 
-import { Button, Card, Center, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
-import { useForm } from "@mantine/form";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Button, PasswordInput, Stack } from "@mantine/core";
+import { isNotEmpty, useForm } from "@mantine/form";
 
-import { postJson } from "@/lib/api";
-import { showError } from "@/lib/notify";
-import { homeFor, saveSession, type Session } from "@/lib/session";
+import { AuthCard } from "@/components/AuthCard";
+import { CnicInput } from "@/components/CnicInput";
+import { useStartSession } from "@/lib/useStartSession";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
+  const { start, busy } = useStartSession("/auth/login");
   const form = useForm({
     initialValues: { cnic: "", password: "" },
     validate: {
-      cnic: (value) => (value.trim() ? null : "CNIC is required"),
-      password: (value) => (value ? null : "Password is required"),
+      cnic: isNotEmpty("CNIC is required"),
+      password: isNotEmpty("Password is required"),
     },
   });
 
-  async function logIn(values: typeof form.values) {
-    setBusy(true);
-    try {
-      const session = await postJson<Session>("/auth/login", values);
-      saveSession(session);
-      router.push(homeFor(session.role));
-    } catch (error) {
-      showError(error);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <Center mt="xl">
-      <Card withBorder w={380} maw="100%">
-        <form onSubmit={form.onSubmit(logIn)}>
-          <Stack>
-            <Title order={2}>Log in</Title>
-            <Text size="sm" c="dimmed">
-              Owners and excise officers sign in with their CNIC.
-            </Text>
-            <TextInput label="CNIC" placeholder="11111-1111111-1" {...form.getInputProps("cnic")} />
-            <PasswordInput label="Password" {...form.getInputProps("password")} />
-            <Button type="submit" loading={busy}>
-              Log in
-            </Button>
-          </Stack>
-        </form>
-      </Card>
-    </Center>
+    <AuthCard
+      title="Log in"
+      subtitle="Owners and excise officers sign in with their CNIC."
+      question="New vehicle owner?"
+      link={{ href: "/signup", label: "Create an account" }}
+    >
+      <form onSubmit={form.onSubmit(start)}>
+        <Stack>
+          <CnicInput
+            label="CNIC"
+            autoComplete="username"
+            {...form.getInputProps("cnic")}
+            onChange={(cnic) => form.setFieldValue("cnic", cnic)}
+          />
+          <PasswordInput
+            label="Password"
+            autoComplete="current-password"
+            {...form.getInputProps("password")}
+          />
+          <Button type="submit" loading={busy}>
+            Log in
+          </Button>
+        </Stack>
+      </form>
+    </AuthCard>
   );
 }
