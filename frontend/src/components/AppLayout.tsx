@@ -37,7 +37,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const session = useSession();
   const visible = links.filter(
-    (link) => (!link.role || link.role === session?.role) && link.hiddenFor !== session?.role,
+    (link) =>
+      (!link.role || link.role === session?.role) &&
+      (!link.hiddenFor || link.hiddenFor !== session?.role),
   );
 
   return (
