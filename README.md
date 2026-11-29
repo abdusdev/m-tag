@@ -27,6 +27,12 @@ docker compose up --build
 
 Tables and demo accounts are created automatically. No vehicles are preloaded.
 
+## Accounts
+
+Vehicle owners create their own account on the **Sign up** page (name, CNIC and a password of at least 8 characters). Excise officer accounts cannot be signed up for.
+
+The mock NADRA check passes every well-formed CNIC except `44444-4444444-4`.
+
 ## Demo accounts
 
 The password is `DEMO_PASSWORD` from `.env` (default `demo123`).

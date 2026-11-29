@@ -1,9 +1,10 @@
 "use client";
 
-import { Button, Card, Select, SimpleGrid, Stack, TextInput, Title } from "@mantine/core";
+import { Button, Card, Select, SimpleGrid, Stack, Title } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { useState } from "react";
 
+import { CnicInput } from "@/components/CnicInput";
 import { postJson } from "@/lib/api";
 import { showError, showSuccess } from "@/lib/notify";
 import type { Vehicle } from "@/lib/types";
@@ -56,10 +57,10 @@ export function RequestTransferForm({
               data={options}
               {...form.getInputProps("vehicleId")}
             />
-            <TextInput
+            <CnicInput
               label="Buyer CNIC"
-              placeholder="22222-2222222-2"
               {...form.getInputProps("buyerCnic")}
+              onChange={(cnic) => form.setFieldValue("buyerCnic", cnic)}
             />
           </SimpleGrid>
           <Button type="submit" loading={busy} w="fit-content">
