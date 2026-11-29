@@ -1,0 +1,35 @@
+package com.aio.plate.controller;
+
+import com.aio.plate.model.Plate;
+import com.aio.plate.model.Vehicle;
+import com.aio.plate.model.VehicleCategory;
+import com.aio.plate.model.VehicleStatus;
+import java.util.List;
+
+public record VehicleResponse(
+        Long id,
+        String chassisNumber,
+        String engineNumber,
+        String registrationNumber,
+        VehicleCategory category,
+        VehicleStatus status,
+        String ownerName,
+        String tagId) {
+
+    static VehicleResponse from(Vehicle vehicle) {
+        Plate plate = vehicle.getPlate();
+        return new VehicleResponse(
+                vehicle.getId(),
+                vehicle.getChassisNumber(),
+                vehicle.getEngineNumber(),
+                vehicle.getRegistrationNumber(),
+                vehicle.getCategory(),
+                vehicle.getStatus(),
+                vehicle.getOwner().getName(),
+                plate == null ? null : plate.getTagId());
+    }
+
+    static List<VehicleResponse> from(List<Vehicle> vehicles) {
+        return vehicles.stream().map(VehicleResponse::from).toList();
+    }
+}

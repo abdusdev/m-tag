@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +35,23 @@ public abstract class ApiTest {
         return read(postJson("/auth/login", null, body).andExpect(status().isOk()))
                 .get("token")
                 .asText();
+    }
+
+    protected static String unique() {
+        return UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+    }
+
+    protected static Map<String, String> vehicle(String number) {
+        return Map.of(
+                "chassisNumber", "CH-" + number,
+                "engineNumber", "EN-" + number,
+                "registrationNumber", "R-" + number,
+                "category", "CAR");
+    }
+
+    /** Submits a new vehicle for the demo seller and returns its id. */
+    protected long submitVehicle() throws Exception {
+        return read(postJson("/vehicles", tokenFor(SELLER), vehicle(unique()))).get("id").asLong();
     }
 
     protected ResultActions getAs(String token, String path) throws Exception {
