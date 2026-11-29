@@ -18,14 +18,20 @@ public class TransferReviewService implements TransferReview {
 
     private final TransferPublisher publisher;
 
-    public TransferReviewService(TransferRequestRepository requests, TransferPublisher publisher) {
+    private final WalletService wallets;
+
+    public TransferReviewService(
+            TransferRequestRepository requests,
+            TransferPublisher publisher,
+            WalletService wallets) {
         this.requests = requests;
         this.publisher = publisher;
+        this.wallets = wallets;
     }
 
     /**
-     * Moves the vehicle to the buyer and closes the request in one transaction. Wallets are reached
-     * through the owner, so later tolls are charged to the buyer.
+     * Moves the owner and wallet links to the buyer and closes the request in one transaction, so
+     * later tolls are charged to the buyer.
      */
     @Override
     @Transactional
@@ -36,7 +42,7 @@ public class TransferReviewService implements TransferReview {
             throw ApiException.conflict("The seller no longer owns this vehicle");
         }
         request.approve(officer(actor));
-        vehicle.transferTo(request.getBuyer());
+        vehicle.transferTo(wallets.walletOf(request.getBuyer()));
         return saved(request, actor);
     }
 

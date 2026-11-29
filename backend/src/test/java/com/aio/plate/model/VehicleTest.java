@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 
 class VehicleTest {
 
-    private final Vehicle vehicle =
-            new Vehicle("CH", "EN", "REG", VehicleCategory.CAR, new Owner("A", "1", "hash"));
+    private final Wallet wallet = new Wallet(new Owner("A", "1", "hash"));
+    private final Vehicle vehicle = new Vehicle("CH", "EN", "REG", VehicleCategory.CAR, wallet);
 
     @Test
     void startsPendingWithoutAPlate() {
@@ -22,6 +22,17 @@ class VehicleTest {
 
         assertThat(vehicle.getStatus()).isEqualTo(VehicleStatus.APPROVED);
         assertThat(vehicle.getPlate().getStatus()).isEqualTo(PlateStatus.ACTIVE);
+    }
+
+    @Test
+    void movesOwnerAndWalletTogether() {
+        Wallet buyers = new Wallet(new Owner("B", "2", "hash"));
+        vehicle.approve(new Plate("TAG-3"));
+
+        vehicle.transferTo(buyers);
+
+        assertThat(vehicle.getWallet()).isSameAs(buyers);
+        assertThat(vehicle.getOwner()).isSameAs(buyers.getOwner());
     }
 
     @Test
