@@ -1,4 +1,7 @@
-import { Center, Loader, Table, Text } from "@mantine/core";
+import { Card, Center, Loader, Table } from "@mantine/core";
+import { IconInbox } from "@tabler/icons-react";
+
+import { EmptyState } from "./EmptyState";
 
 export type Column<T> = { header: string; cell: (row: T) => React.ReactNode };
 
@@ -14,34 +17,38 @@ export function DataTable<T extends { id: number }>({
 }) {
   if (!rows) {
     return (
-      <Center>
+      <Center py="xl">
         <Loader />
       </Center>
     );
   }
   if (rows.length === 0) {
-    return <Text c="dimmed">{empty}</Text>;
+    return <EmptyState icon={<IconInbox />} message={empty} />;
   }
   return (
-    <Table.ScrollContainer minWidth={600}>
-      <Table striped withTableBorder>
-        <Table.Thead>
-          <Table.Tr>
-            {columns.map((column) => (
-              <Table.Th key={column.header}>{column.header}</Table.Th>
-            ))}
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {rows.map((row) => (
-            <Table.Tr key={row.id}>
+    <Card padding={0}>
+      <Table.ScrollContainer minWidth={600}>
+        <Table verticalSpacing="md" horizontalSpacing="lg" highlightOnHover>
+          <Table.Thead bg="gray.0">
+            <Table.Tr>
               {columns.map((column) => (
-                <Table.Td key={column.header}>{column.cell(row)}</Table.Td>
+                <Table.Th key={column.header} c="dimmed">
+                  {column.header}
+                </Table.Th>
               ))}
             </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
-    </Table.ScrollContainer>
+          </Table.Thead>
+          <Table.Tbody>
+            {rows.map((row) => (
+              <Table.Tr key={row.id}>
+                {columns.map((column) => (
+                  <Table.Td key={column.header}>{column.cell(row)}</Table.Td>
+                ))}
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
+    </Card>
   );
 }

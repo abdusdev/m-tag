@@ -1,36 +1,17 @@
 "use client";
 
-import { Alert, Button, Card, Group, Select, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Card, Select, SimpleGrid, Stack, TextInput } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
+import { IconScan } from "@tabler/icons-react";
 import { useState } from "react";
 
-import { StatusBadge } from "@/components/StatusBadge";
+import { EmptyState } from "@/components/EmptyState";
+import { PageHeader } from "@/components/PageHeader";
 import { postJson } from "@/lib/api";
-import { money } from "@/lib/format";
 import type { Toll, TollPlaza } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
-function ScanResult({ toll }: { toll: Toll }) {
-  const paid = toll.status === "PAID";
-  return (
-    <Card withBorder>
-      <Stack gap="xs">
-        <Group justify="space-between">
-          <Title order={3}>{toll.registrationNumber}</Title>
-          <StatusBadge status={toll.status} />
-        </Group>
-        <Text>
-          {toll.category} toll at {toll.plazaName}: <b>{money(toll.amount)}</b>
-        </Text>
-        <Alert color={paid ? "teal" : "yellow"}>
-          {paid
-            ? "Paid from the owner's wallet. The car may pass."
-            : "Balance too low. Recorded as unpaid. The car may pass."}
-        </Alert>
-      </Stack>
-    </Card>
-  );
-}
+import { ScanResult } from "./ScanResult";
 
 export default function TollScanPage() {
   const [toll, setToll] = useState<Toll>();
@@ -64,30 +45,35 @@ export default function TollScanPage() {
   }
 
   return (
-    <Stack maw={520}>
-      <Title order={2}>Toll scan</Title>
-      <form onSubmit={form.onSubmit(scan)}>
-        <Select
-          label="Toll plaza"
-          placeholder="Choose the plaza"
-          mb="sm"
-          data={plazaOptions}
-          {...form.getInputProps("plazaId")}
-        />
-        <Group align="flex-start">
-          <TextInput
-            aria-label="Tag ID"
-            placeholder="TAG-..."
-            flex={1}
-            {...form.getInputProps("tagId")}
-          />
-          <Button type="submit" loading={busy}>
-            Scan
-          </Button>
-        </Group>
-      </form>
-      {error && <Alert color="red">{error}</Alert>}
-      {toll && <ScanResult toll={toll} />}
+    <Stack gap="lg">
+      <PageHeader
+        title="Toll scan"
+        description="Stands in for the reader at a toll plaza. A real one reads the tag by itself; here you choose the plaza and type the tag ID."
+      />
+      <SimpleGrid cols={{ base: 1, md: 2 }}>
+        <Card>
+          <form onSubmit={form.onSubmit(scan)}>
+            <Stack>
+              <Select
+                label="Toll plaza"
+                placeholder="Choose the plaza"
+                data={plazaOptions}
+                {...form.getInputProps("plazaId")}
+              />
+              <TextInput label="Tag ID" placeholder="TAG-..." {...form.getInputProps("tagId")} />
+              <Button type="submit" loading={busy} leftSection={<IconScan size={18} />}>
+                Scan tag
+              </Button>
+              {error && <Alert color="red">{error}</Alert>}
+            </Stack>
+          </form>
+        </Card>
+        {toll ? (
+          <ScanResult toll={toll} />
+        ) : (
+          <EmptyState icon={<IconScan />} message="The result of the scan appears here." />
+        )}
+      </SimpleGrid>
     </Stack>
   );
 }

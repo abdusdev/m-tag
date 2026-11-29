@@ -46,7 +46,7 @@ export function RequestTransferForm({
   }
 
   return (
-    <Card withBorder>
+    <Card>
       <form onSubmit={form.onSubmit(submit)}>
         <Stack>
           <Title order={4}>Sell a vehicle</Title>

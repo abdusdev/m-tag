@@ -1,0 +1,15 @@
+:root {
+  --road-ink: #17252b;
+  --road-amber: #f2b705;
+  --road-mist: #f2f5f4;
+}
+
+body {
+  background: var(--road-mist);
+}
+
+a[href],
+button:not(:disabled),
+[role="option"] {
+  cursor: pointer;
+}

@@ -49,7 +49,7 @@ The password is `DEMO_PASSWORD` from `.env` (default `demo123`).
 1. **Seller:** register a vehicle on *My vehicles*. It shows PENDING.
 2. **Officer:** approve it on *Pending vehicles*.
 3. **Seller:** copy the tag ID, then top up 500 on *Wallet*.
-4. **Toll scan:** choose a plaza and enter the tag ID. The toll is PAID.
+4. **Toll scan:** the seller copies the tag ID from *My vehicles*, opens *Toll scan*, chooses a plaza and enters it. The toll is PAID. (The page stands in for the reader at a plaza.)
 5. **Successful transfer:** the seller requests it on *Transfers* with the buyer's CNIC, the buyer accepts, the officer approves it on *Pending transfers*.
 6. **Toll scan again:** the toll now goes to the buyer's empty wallet and is UNPAID. The seller keeps their money.
 7. **Rejected transfer (identity):** the buyer requests a transfer to Demo Unverified, who accepts. The identity check fails and the request is REJECTED.

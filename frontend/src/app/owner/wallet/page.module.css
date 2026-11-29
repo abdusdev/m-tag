@@ -1,0 +1,9 @@
+.balance {
+  background: var(--mantine-color-motorway-8);
+  color: var(--mantine-color-white);
+  border: 0;
+}
+
+.caption {
+  color: rgb(255 255 255 / 80%);
+}

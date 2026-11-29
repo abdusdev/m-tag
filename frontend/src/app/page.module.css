@@ -1,0 +1,9 @@
+.hero {
+  background: var(--road-ink);
+  color: var(--mantine-color-white);
+  border: 0;
+}
+
+.heroText {
+  color: rgb(255 255 255 / 78%);
+}

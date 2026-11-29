@@ -45,7 +45,7 @@ export function RegisterVehicleForm({ onSaved }: { onSaved: () => void }) {
   }
 
   return (
-    <Card withBorder>
+    <Card>
       <form onSubmit={form.onSubmit(submit)}>
         <Stack>
           <Title order={4}>Register a vehicle</Title>
@@ -61,7 +61,7 @@ export function RegisterVehicleForm({ onSaved }: { onSaved: () => void }) {
             <TextInput label="Engine number" {...form.getInputProps("engineNumber")} />
           </SimpleGrid>
           <Button type="submit" loading={busy} w="fit-content">
-            Submit
+            Submit for approval
           </Button>
         </Stack>
       </form>

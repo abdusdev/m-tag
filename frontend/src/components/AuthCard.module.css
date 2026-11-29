@@ -1,0 +1,8 @@
+.aside {
+  background: var(--road-ink);
+  color: var(--mantine-color-white);
+}
+
+.asideText {
+  color: rgb(255 255 255 / 72%);
+}

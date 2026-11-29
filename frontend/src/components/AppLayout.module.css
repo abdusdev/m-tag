@@ -1,0 +1,41 @@
+.navbar {
+  background: var(--road-ink);
+  border: 0;
+}
+
+.link {
+  margin-bottom: 4px;
+  padding: 11px 14px;
+  border-radius: var(--mantine-radius-md);
+  border-left: 4px solid transparent;
+  color: rgb(255 255 255 / 78%);
+  font-weight: 600;
+}
+
+.link:hover {
+  background: rgb(255 255 255 / 9%);
+  color: var(--mantine-color-white);
+}
+
+.link[data-active],
+.link[data-active]:hover {
+  background: var(--mantine-color-motorway-8);
+  border-left-color: var(--road-amber);
+  color: var(--mantine-color-white);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--road-amber);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  color: var(--road-ink);
+  text-decoration: none;
+}
+
+.note {
+  color: rgb(255 255 255 / 55%);
+}
