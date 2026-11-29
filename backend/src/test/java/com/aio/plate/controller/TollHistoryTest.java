@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.aio.plate.ApiTest;
 import com.fasterxml.jackson.databind.JsonNode;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +38,6 @@ class TollHistoryTest extends ApiTest {
     }
 
     private long scan(String tag) throws Exception {
-        return read(postJson("/toll/scan", null, Map.of("tagId", tag))).get("id").asLong();
+        return read(scanTag(tag)).get("id").asLong();
     }
 }

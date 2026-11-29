@@ -83,6 +83,11 @@ public abstract class ApiTest {
         return postAs(tokenFor(buyerCnic), "/transfers/" + transferId + "/accept");
     }
 
+    protected ResultActions scanTag(String tagId) throws Exception {
+        long plazaId = read(getAs(null, "/toll/plazas")).get(0).get("id").asLong();
+        return postJson("/toll/scan", null, Map.of("tagId", tagId, "plazaId", plazaId));
+    }
+
     protected ResultActions getAs(String token, String path) throws Exception {
         return mvc.perform(signedIn(get(path), token));
     }

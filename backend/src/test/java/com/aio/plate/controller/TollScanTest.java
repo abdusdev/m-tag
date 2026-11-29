@@ -17,8 +17,9 @@ class TollScanTest extends ApiTest {
     void recordsAnUnpaidTollAndLetsTheCarPass() throws Exception {
         String tag = approvedTagFor(UNVERIFIED);
 
-        postJson("/toll/scan", null, Map.of("tagId", tag))
+        scanTag(tag)
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plazaName").isNotEmpty())
                 .andExpect(jsonPath("$.status").value("UNPAID"))
                 .andExpect(jsonPath("$.amount").value(100));
     }
@@ -29,8 +30,7 @@ class TollScanTest extends ApiTest {
         String owner = tokenFor(UNVERIFIED);
         postJson("/wallet/topup", owner, Map.of("amount", 150)).andExpect(status().isOk());
 
-        postJson("/toll/scan", null, Map.of("tagId", tag.toLowerCase()))
-                .andExpect(jsonPath("$.status").value("PAID"));
+        scanTag(tag.toLowerCase()).andExpect(jsonPath("$.status").value("PAID"));
 
         assertThat(read(getAs(owner, "/wallet")).get("balance").decimalValue())
                 .isEqualByComparingTo("50");
@@ -38,8 +38,16 @@ class TollScanTest extends ApiTest {
 
     @Test
     void reportsAnUnknownTag() throws Exception {
-        postJson("/toll/scan", null, Map.of("tagId", "TAG-NOPE"))
+        scanTag("TAG-NOPE")
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Unknown tag ID"));
+    }
+
+    @Test
+    void needsAKnownPlaza() throws Exception {
+        postJson("/toll/scan", null, Map.of("tagId", "TAG-NOPE"))
+                .andExpect(status().isBadRequest());
+        postJson("/toll/scan", null, Map.of("tagId", "TAG-NOPE", "plazaId", 999999))
+                .andExpect(jsonPath("$.message").value("Unknown toll plaza"));
     }
 }

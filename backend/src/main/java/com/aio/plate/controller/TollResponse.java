@@ -10,6 +10,7 @@ public record TollResponse(
         Long id,
         Instant time,
         String registrationNumber,
+        String plazaName,
         VehicleCategory category,
         BigDecimal amount,
         TollStatus status) {
@@ -19,6 +20,7 @@ public record TollResponse(
                 toll.getId(),
                 toll.getTime(),
                 toll.getVehicle().getRegistrationNumber(),
+                toll.getPlaza().getName(),
                 toll.getVehicle().getCategory(),
                 toll.getAmount(),
                 toll.getStatus());

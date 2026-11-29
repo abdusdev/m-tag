@@ -2,10 +2,13 @@ export type VehicleCategory = "CAR" | "TRUCK" | "BUS";
 
 export type Wallet = { balance: number };
 
+export type TollPlaza = { id: number; name: string; location: string };
+
 export type Toll = {
   id: number;
   time: string;
   registrationNumber: string;
+  plazaName: string;
   category: VehicleCategory;
   amount: number;
   status: "PAID" | "UNPAID";

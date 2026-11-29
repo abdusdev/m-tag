@@ -35,11 +35,16 @@ public class TollTransaction {
     @ManyToOne(optional = false)
     private Vehicle vehicle;
 
+    @ManyToOne(optional = false)
+    private TollPlaza plaza;
+
     protected TollTransaction() {}
 
-    public TollTransaction(Wallet wallet, Vehicle vehicle, BigDecimal amount, TollStatus status) {
+    public TollTransaction(
+            Wallet wallet, Vehicle vehicle, TollPlaza plaza, BigDecimal amount, TollStatus status) {
         this.wallet = wallet;
         this.vehicle = vehicle;
+        this.plaza = plaza;
         this.amount = amount;
         this.status = status;
         this.time = Instant.now();
@@ -59,6 +64,10 @@ public class TollTransaction {
 
     public TollStatus getStatus() {
         return status;
+    }
+
+    public TollPlaza getPlaza() {
+        return plaza;
     }
 
     public Vehicle getVehicle() {
