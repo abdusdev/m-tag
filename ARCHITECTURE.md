@@ -37,7 +37,7 @@ flowchart LR
 flowchart LR
     Browser -->|"loads pages :3000"| FE["Frontend (Next.js)"]
     Browser -->|"REST / JSON :8080"| BE["Backend (Spring Boot)"]
-    BE -->|JPA| DB[("PostgreSQL")]
+    BE -->|"JPA :5432"| DB[("PostgreSQL on the local machine")]
     BE -.->|adapter| NADRA["Mock NADRA"]
     BE -.->|adapter| PAY["Mock payment gateway"]
 ```
@@ -46,9 +46,9 @@ flowchart LR
 |------|------------|-----------|------|
 | Frontend | Next.js, Node 20 | `frontend` | 3000 |
 | Backend | Spring Boot 3, Java 21, Maven, Spring Web, Spring Data JPA | `backend` | 8080 |
-| Database | PostgreSQL, with a data volume | `db` | 5432 inside Docker, 5433 on the host |
+| Database | PostgreSQL, installed on the local machine | none | 5432 |
 
-All three run in Docker and start with one `docker compose up`. The data stays in the volume across restarts, and `docker compose down -v` deletes it. pgAdmin can view it at `localhost:5433`. The mocks are classes inside the backend, not separate services.
+The frontend and backend run in Docker and start with one `docker compose up`. The database is the PostgreSQL already installed on the machine, so it must be running first. Its data is stored by that installation, independent of the containers. The mocks are classes inside the backend, not separate services.
 
 ## 4. Backend layers
 
@@ -255,26 +255,18 @@ Nothing about the database is hardcoded. Values come from `.env`, and `.env.exam
 
 | Variable | Used by | Example |
 |----------|---------|---------|
-| `SPRING_DATASOURCE_URL` | Backend | `jdbc:postgresql://db:5432/aio` |
+| `SPRING_DATASOURCE_URL` | Backend | `jdbc:postgresql://host.docker.internal:5432/aio` |
 | `SPRING_DATASOURCE_USERNAME` | Backend | set in `.env` |
 | `SPRING_DATASOURCE_PASSWORD` | Backend | set in `.env` |
 | `CORS_ORIGIN` | Backend | `http://localhost:3000` (default) |
 | `NEXT_PUBLIC_API_URL` | Frontend | `http://localhost:8080`, reachable from the browser |
 
-**Database options**
+**Local database**
 
-The project uses the first row. The others stay possible because the database is never hardcoded.
-
-| Database runs in | Backend runs in | `SPRING_DATASOURCE_URL` |
-|------------------|-----------------|-------------------------|
-| **Docker (default)** | **Docker** | `jdbc:postgresql://db:5432/aio` |
-| Docker | Local machine | `jdbc:postgresql://localhost:5433/aio` |
-| Local machine | Docker | `jdbc:postgresql://host.docker.internal:5432/aio` |
-| Local machine | Local machine | `jdbc:postgresql://localhost:5432/aio` |
-
-- The Docker database is published on host port 5433 so it does not clash with a local PostgreSQL on 5432.
-- A local PostgreSQL needs the `aio` database created first. Change the port in the URL if it listens elsewhere.
-- Switching databases, or moving to a server later, means changing only the datasource values.
+- Create the `aio` database once before the first run.
+- From the backend container the host machine is `host.docker.internal`, not `localhost`. A backend run outside Docker uses `jdbc:postgresql://localhost:5432/aio`.
+- Change the port in the URL if PostgreSQL listens elsewhere.
+- Moving to a server later means changing only the datasource values.
 - Tables are created automatically (`spring.jpa.hibernate.ddl-auto=update`).
 
 ## 12. Planned layout
