@@ -51,5 +51,3 @@ The password is `DEMO_PASSWORD` from `.env` (default `demo123`).
 - **Open/closed and dependency inversion:** services depend on interfaces such as `PaymentService` and `IdentityService`.
 - **Low connascence:** statuses and categories are enums, and vehicle input is one record instead of several positional strings.
 ```powershell
-git archive --format=zip --output=submission.zip --add-file=demo.mp4 HEAD
-```
