@@ -50,4 +50,4 @@ The password is `DEMO_PASSWORD` from `.env` (default `demo123`).
 - **Single responsibility:** officer decisions are separate from owner actions (`VehicleReview`, `TransferReview`).
 - **Open/closed and dependency inversion:** services depend on interfaces such as `PaymentService` and `IdentityService`.
 - **Low connascence:** statuses and categories are enums, and vehicle input is one record instead of several positional strings.
-```powershell
+```powershell.
